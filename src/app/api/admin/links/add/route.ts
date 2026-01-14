@@ -1,0 +1,48 @@
+import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/db-prisma';
+import { randomUUID } from 'crypto';
+
+// POST /api/admin/links/add
+export async function POST(req: NextRequest) {
+  try {
+    const { offer_id, publisher_ids, name } = await req.json();
+    if (!offer_id) {
+      return NextResponse.json({ error: 'Offer is required.' }, { status: 400 });
+    }
+
+    let publisherIdsToInsert: string[] = [];
+    if (!publisher_ids || publisher_ids.length === 0) {
+      // If no publishers selected, select all approved publishers
+      const approvedPublishers = await prisma.publisher.findMany({
+        where: { status: 'approved' },
+        select: { id: true },
+      });
+      publisherIdsToInsert = approvedPublishers.map((p) => p.id);
+    } else {
+      publisherIdsToInsert = publisher_ids;
+    }
+
+    if (publisherIdsToInsert.length === 0) {
+      return NextResponse.json({ error: 'No publishers found.' }, { status: 400 });
+    }
+
+    // Insert links for each publisher
+    const linksData = publisherIdsToInsert.map((pubId) => ({
+      id: randomUUID(),
+      offer_id: parseInt(offer_id, 10),
+      publisher_id: pubId,
+      name: name || null,
+    }));
+
+    // Use createMany with skipDuplicates to handle conflicts
+    await prisma.link.createMany({
+      data: linksData,
+      skipDuplicates: true,
+    });
+
+    return NextResponse.json({ message: 'Links added successfully.' });
+  } catch (err) {
+    console.error('Error adding links:', err);
+    return NextResponse.json({ error: 'Failed to add links.' }, { status: 500 });
+  }
+}
