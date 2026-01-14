@@ -1,215 +1,230 @@
-"use client";
-import React, { useState } from 'react';
-import { Card, TextInput, Textarea, Button, Group } from '@mantine/core';
-import { DateInput } from '@mantine/dates';
+'use client';
+
+import { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  Card,
+  Text,
+  Table,
+  Group,
+  Skeleton,
+  Button,
+  Flex,
+  TextInput,
+  Select,
+} from '@mantine/core';
 import { useSession } from 'next-auth/react';
 import { showNotification } from '@/app/utils/notificationManager';
+import { useMediaQuery } from '@mantine/hooks';
+import { IconSearch } from '@tabler/icons-react';
 
-export default function CouponsAddPage() {
+// Debounce hook
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
+interface Coupon {
+  id: number;
+  code: string;
+  description: string;
+  offer_name: string;
+  valid_from: string;
+  valid_to: string;
+  offer_id: number;
+  discount_value: string;
+  status: 'active' | 'expired';
+}
+
+export default function CouponsPage() {
   const { data: session } = useSession();
-  const [form, setForm] = useState({
-    code: '',
-    description: '',
-    offer_id: '',
-    publisher_id: '',
-    valid_from: '',
-    valid_to: '',
-  });
-  const [loading, setLoading] = useState(false);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 15;
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] =
+    useState<'all' | 'active' | 'expired'>('all');
 
-  const handleChange = (
-    field: keyof typeof form,
-    value: string | number | Date | null
-  ) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  };
+  const isMobile = useMediaQuery('(max-width: 768px)');
+  const debouncedSearch = useDebounce(search, 1000);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const stableSession = useMemo(
+    () => ({
+      user: {
+        id: session?.user?.id,
+        email: session?.user?.email,
+      },
+    }),
+    [session]
+  );
+
+  const fetchCoupons = useCallback(async () => {
     setLoading(true);
-    let publisher_id = form.publisher_id;
-    if (!publisher_id && session?.user?.id) {
-      publisher_id = session.user.id;
-    }
+    setError(null);
+
     try {
-      const res = await fetch('/api/offers/coupons/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: form.code,
-          description: form.description,
-          offer_id: form.offer_id ? Number(form.offer_id) : null,
-          publisher_id: publisher_id || null,
-          valid_from: form.valid_from || null,
-          valid_to: form.valid_to,
-        }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        showNotification({
-          title: '⚠️ Coupon Error',
-          message: data.error || 'Failed to add coupon',
-          withClose: false
-        });
-        setLoading(false);
+      let publisher_id = stableSession.user?.id;
+
+      if (!publisher_id && stableSession.user?.email) {
+        const res = await fetch(
+          `/api/publisher/id?email=${encodeURIComponent(
+            stableSession.user.email
+          )}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          publisher_id = data.id;
+        }
+      }
+
+      if (!publisher_id) {
+        setError('You must be logged in as a publisher.');
         return;
       }
-      showNotification({
-        title: 'Coupon Added',
-        message: 'Coupon added successfully!',
-        withClose: true
+
+      const query = new URLSearchParams({
+        publisher_id: String(publisher_id),
+        page: String(page),
+        ...(debouncedSearch && { search: debouncedSearch }),
+        ...(statusFilter !== 'all' && { status: statusFilter }),
       });
-      setForm({ code: '', description: '', offer_id: '', publisher_id: '', valid_from: '', valid_to: '' });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to add coupon';
-      showNotification({
-        title: '⚠️ Coupon Error',
-        message: msg,
-        withClose: false
-      });
+
+      const res = await fetch(`/api/publishers/coupons?${query.toString()}`);
+      if (!res.ok) throw new Error('Failed to fetch coupons');
+
+      setCoupons(await res.json());
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Failed to fetch coupons';
+      setError(msg);
+      showNotification({ title: 'Error', message: msg, color:'red', withClose: false });
     } finally {
       setLoading(false);
     }
-  };
+  }, [stableSession, page, debouncedSearch, statusFilter]);
+
+  useEffect(() => {
+    fetchCoupons();
+  }, [fetchCoupons]);
+
+  if (loading) {
+    return (
+      <Card withBorder>
+        <Skeleton height={24} width="40%" mb="md" />
+        {[...Array(4)].map((_, i) => (
+          <Skeleton key={i} height={36} mb="sm" />
+        ))}
+      </Card>
+    );
+  }
+
+  if (error) return null;
+
+  const showPagination = coupons.length >= itemsPerPage || page > 1;
 
   return (
-    <Card
-      shadow=""
-      radius="26px"
-      withBorder={false}
-      style={{
-        background: 'rgba(128, 128, 128, 0.1)',
-        border: '1px solid rgba(255,255,255,0.15)',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.1)',
-        backdropFilter: 'blur(20px)',
-        padding: 32
-      }}
-    >
-      {loading ? (
-        <div style={{ padding: 8 }}>
-          {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} style={{ marginBottom: 18 }}>
-              <div style={{ height: 18, width: 120, background: '#e3e8f0', borderRadius: 4, marginBottom: 6 }} />
-              <div style={{ height: 38, width: '100%', background: '#e3e8f0', borderRadius: 8 }} />
-            </div>
-          ))}
-          <div style={{ height: 44, width: '100%', background: '#e3e8f0', borderRadius: 8, marginTop: 8 }} />
-        </div>
+    <Card withBorder>
+      {/* Filters */}
+      <Flex gap="md" mb="md" direction={isMobile ? 'column' : 'row'}>
+        <TextInput
+          leftSection={<IconSearch size={16} />}
+          placeholder="Search by code or offer"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{ flexGrow: 1 }}
+        />
+
+        <Select
+          placeholder="Status"
+          value={statusFilter}
+          onChange={(value) => {
+            if (value) {
+              setPage(1);
+              setStatusFilter(value as 'all' | 'active' | 'expired');
+            }
+          }}
+          data={[
+            { label: 'All', value: 'all' },
+            { label: 'Active', value: 'active' },
+            { label: 'Expired', value: 'expired' },
+          ]}
+        />
+      </Flex>
+
+      {coupons.length === 0 ? (
+        <Text>No coupons found.</Text>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <TextInput
-            label="Coupon Code"
-            required
-            value={form.code}
-            onChange={(e) => handleChange('code', e.target.value)}
-            mb="sm"
-            size="md"
-            styles={{
-              input: {
-                fontSize: 15,
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#E6EAF0',
-                '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-              },
-              label: { color: '#E6EAF0' }
-            }}
-            placeholder="e.g. SAVE20"
-          />
-          <Textarea
-            label="Description"
-            value={form.description}
-            onChange={(e) => handleChange('description', e.target.value)}
-            mb="sm"
-            size="md"
-            styles={{
-              input: {
-                fontSize: 15,
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#E6EAF0',
-                '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-              },
-              label: { color: '#E6EAF0' }
-            }}
-            required
-            placeholder="Describe the coupon and its requirements."
-          />
-          <TextInput
-            label="Offer ID"
-            required
-            value={form.offer_id}
-            onChange={(e) => handleChange('offer_id', e.target.value)}
-            mb="sm"
-            size="md"
-            styles={{
-              input: {
-                fontSize: 15,
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#E6EAF0',
-                '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-              },
-              label: { color: '#E6EAF0' }
-            }}
-            placeholder="e.g. 123"
-          />
-          <DateInput
-            label="Valid From"
-            value={form.valid_from}
-            onChange={(val) => handleChange('valid_from', val)}
-            mb="sm"
-            size="md"
-            styles={{
-              input: {
-                fontSize: 15,
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#E6EAF0',
-                '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-              },
-              label: { color: '#E6EAF0' }
-            }}
-            placeholder="Start date"
-          />
-          <DateInput
-            label="Valid To"
-            required
-            value={form.valid_to}
-            onChange={(val) => handleChange('valid_to', val)}
-            mb="sm"
-            size="md"
-            styles={{
-              input: {
-                fontSize: 15,
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#E6EAF0',
-                '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-              },
-              label: { color: '#E6EAF0' }
-            }}
-            placeholder="End date"
-          />
-          <Group mt="md">
-            <Button
-              type="submit"
-              loading={loading}
-              size="md"
-              style={{
-                backgroundColor: 'rgba(59, 130, 246, 0.8)',
-                color: '#E6EAF0',
-                fontWeight: 600,
-                letterSpacing: 0.2,
-                border: '1px solid rgba(59, 130, 246, 0.3)',
-                backdropFilter: 'blur(10px)',
-                boxShadow: '0 8px 24px rgba(59, 130, 246, 0.3)',
-              }}
-            >
-              Add Coupon
-            </Button>
-          </Group>
-        </form>
+        <>
+          <Table withTableBorder>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Code</Table.Th>
+                {!isMobile && <Table.Th>Description</Table.Th>}
+                <Table.Th>Offer</Table.Th>
+                {!isMobile && <Table.Th>Valid From</Table.Th>}
+                {!isMobile && <Table.Th>Valid To</Table.Th>}
+                <Table.Th>Discount</Table.Th>
+                <Table.Th>Status</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+
+            <Table.Tbody>
+              {coupons.map((coupon) => (
+                <Table.Tr key={coupon.id}>
+                  <Table.Td>{coupon.code}</Table.Td>
+                  {!isMobile && (
+                    <Table.Td>
+                      <Text size="sm" lineClamp={2}>
+                        {coupon.description}
+                      </Text>
+                    </Table.Td>
+                  )}
+                  <Table.Td>{coupon.offer_name}</Table.Td>
+                  {!isMobile && (
+                    <Table.Td>
+                      {new Date(coupon.valid_from).toLocaleDateString()}
+                    </Table.Td>
+                  )}
+                  {!isMobile && (
+                    <Table.Td>
+                      {new Date(coupon.valid_to).toLocaleDateString()}
+                    </Table.Td>
+                  )}
+                  <Table.Td>{coupon.discount_value}</Table.Td>
+                  <Table.Td>{coupon.status}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+
+          {showPagination && (
+            <Flex justify="space-between" mt="md">
+              <Button
+                variant="outline"
+                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+
+              <Text size="sm">Page {page}</Text>
+
+              <Button
+                variant="outline"
+                disabled={coupons.length < itemsPerPage}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </Flex>
+          )}
+        </>
       )}
     </Card>
   );

@@ -146,77 +146,85 @@ export default function UserProfileMenuAndSettings({
   return (
     <>
       <Group>
-        <Menu shadow="md" width={180} position="bottom-end">
+        <Menu width={180} position="bottom-end">
           <Menu.Target>
             <Group style={{ cursor: 'pointer' }}>
               {status === 'loading' ? (
                 <Loader size="sm" />
               ) : (
-                <Avatar radius="xl" size={36} src={avatarSrc || null} color="blue">
+                <Avatar size={36} src={avatarSrc || null}>
                   {displayUserInitial}
                 </Avatar>
               )}
             </Group>
           </Menu.Target>
+  
           <Menu.Dropdown>
-            <Menu.Item leftSection={<IconSettings size={14} />} onClick={() => setSettingsOpened(true)}>
+            <Menu.Item onClick={() => setSettingsOpened(true)}>
               User Settings
             </Menu.Item>
+  
             <Menu.Divider />
-            <Menu.Item color="red" leftSection={<IconLogout size={14} />} onClick={() => signOut()}>
+  
+            <Menu.Item color="red" onClick={() => signOut()}>
               Logout
             </Menu.Item>
           </Menu.Dropdown>
         </Menu>
       </Group>
-
+  
       {/* Settings Drawer */}
       <Drawer
         opened={settingsOpened}
         onClose={() => setSettingsOpened(false)}
-        title={<Text size="lg" fw={600}>User Settings</Text>}
+        title="User Settings"
         position="right"
-        size="lg"
-        padding="xl"
       >
         <Box>
-          <Title order={4} mb="md">Account Info</Title>
+          <Title order={4} mb="md">
+            Account Info
+          </Title>
+  
           {status === 'loading' ? (
             <Loader size="sm" />
           ) : (
             <>
-              <Group gap="xs" mb="xs">
-                <IconMail size={18} color="gray" />
-                <Text>Email: {session?.user?.email || 'N/A'}</Text>
-              </Group>
-              <Group gap="xs" mb="md">
-                <IconCalendarTime size={18} color="gray" />
-                <Text>Registered: {registeredAt || 'Loading...'}</Text>
-              </Group>
+              <Text mb="xs">
+                Email: {session?.user?.email || 'N/A'}
+              </Text>
+              <Text mb="md">
+                Registered: {registeredAt || 'Loading...'}
+              </Text>
             </>
           )}
-
-          <Title order={5} mb="xs">Reset Password</Title>
+  
+          <Title order={5} mb="xs">
+            Reset Password
+          </Title>
+  
           <PasswordInput
-            placeholder="Your new password"
-            leftSection={<IconLock size={16} />}
+            placeholder="New password"
             value={newPassword}
-            onChange={(event) => setNewPassword(event.currentTarget.value)}
+            onChange={(e) => setNewPassword(e.currentTarget.value)}
             mb="sm"
           />
+  
           <PasswordInput
             placeholder="Confirm new password"
-            leftSection={<IconLock size={16} />}
             value={confirmNewPassword}
-            onChange={(event) => setConfirmNewPassword(event.currentTarget.value)}
+            onChange={(e) => setConfirmNewPassword(e.currentTarget.value)}
             mb="md"
           />
+  
           <Button
-            color="indigo"
             fullWidth
             onClick={handlePasswordResetSubmit}
             loading={isResettingPassword}
-            disabled={newPassword === '' || confirmNewPassword === '' || newPassword !== confirmNewPassword}
+            disabled={
+              !newPassword ||
+              !confirmNewPassword ||
+              newPassword !== confirmNewPassword
+            }
           >
             Reset Password
           </Button>
@@ -224,4 +232,5 @@ export default function UserProfileMenuAndSettings({
       </Drawer>
     </>
   );
+  
 }

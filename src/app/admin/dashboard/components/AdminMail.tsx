@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react'; // Added useEffect for potential future use or consistency
-import { TextInput, Button, Checkbox, Title, Stack, Container, Paper } from '@mantine/core'; // Added Container, Paper, Group
-import { showNotification } from '@/app/utils/notificationManager'; // Assuming you have this utility
+
+import React, { useState } from 'react';
+import { showNotification } from '@/app/utils/notificationManager';
 
 export default function AdminMail() {
   const [form, setForm] = useState({
@@ -14,40 +14,15 @@ export default function AdminMail() {
   });
 
   const [testEmail, setTestEmail] = useState('');
-  const [loadingSave, setLoadingSave] = useState(false); // New loading state for save
-  const [loadingTest, setLoadingTest] = useState(false); // New loading state for test
-
-  // You might want to fetch existing settings on component mount
-  // useEffect(() => {
-  //   const fetchSettings = async () => {
-  //     try {
-  //       const res = await fetch('/api/admin/smtp');
-  //       const data = await res.json();
-  //       if (res.ok) {
-  //         setForm(data.settings); // Assuming API returns { settings: {...} }
-  //       } else {
-  //         showNotification({
-  //           title: 'Error',
-  //           message: data.error || 'Failed to load SMTP settings.',
-  //           color: 'red',
-  //           withClose: false
-  //         });
-  //       }
-  //     } catch (error) {
-  //       console.error('Failed to load SMTP settings', error);
-  //       showNotification({
-  //         title: 'Error',
-  //         message: 'Could not load SMTP settings.',
-  //         color: 'red',
-  //         withClose: false
-  //       });
-  //     }
-  //   };
-  //   fetchSettings();
-  // }, []);
+  const [loadingSave, setLoadingSave] = useState(false);
+  const [loadingTest, setLoadingTest] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value, type, checked } = e.target;
+    setForm({ 
+      ...form, 
+      [name]: type === 'checkbox' ? checked : value 
+    });
   };
 
   const saveSettings = async () => {
@@ -61,143 +36,152 @@ export default function AdminMail() {
 
       const data = await res.json();
       if (res.ok) {
-        showNotification({
-          title: 'Success',
-          message: data.message || 'SMTP settings saved successfully.',
-          color: 'green',
-          withClose: false,
-        });
+        showNotification({ title: 'Success', message: 'SMTP settings saved.', color: 'green', withClose: false });
       } else {
         throw new Error(data.error || 'Failed to save settings');
       }
     } catch (error) {
-      console.error('Error saving SMTP settings:', error);
-      showNotification({
-        title: 'Error',
-        message: 'Something went wrong while saving. Try again.',
-        color: 'red',
-        withClose: false,
-      });
+      showNotification({ title: 'Error', message: 'Failed to save. Try again.', color: 'red', withClose: false });
     } finally {
       setLoadingSave(false);
     }
   };
 
   const sendTest = async () => {
-    setLoadingTest(true);
     if (!testEmail) {
-      showNotification({
-        title: 'Validation Error',
-        message: 'Please enter a recipient email for the test.',
-        color: 'red',
-        withClose: false,
-      });
-      setLoadingTest(false);
+      showNotification({ title: 'Validation Error', message: 'Enter a recipient email.', color: 'red', withClose: false });
       return;
     }
-
+    setLoadingTest(true);
     try {
       const res = await fetch('/api/admin/smtp', {
         method: 'PUT',
         body: JSON.stringify({ to: testEmail }),
         headers: { 'Content-Type': 'application/json' },
       });
-
-      const data = await res.json();
       if (res.ok) {
-        showNotification({
-          title: 'Test Email Sent!',
-          message: data.message || `Test email sent to ${testEmail}. Check your inbox.`,
-          color: 'green',
-          withClose: false,
-        });
+        showNotification({ title: 'Sent!', message: `Test email sent to ${testEmail}`, color: 'green', withClose: false });
       } else {
-        throw new Error(data.error || 'Failed to send test email');
+        throw new Error('Failed to send');
       }
     } catch (error) {
-      console.error('Error sending test email:', error);
-      showNotification({
-        title: 'Error',
-        message: 'Something went wrong while sending test email. Try again.',
-        color: 'red',
-        withClose: false,
-      });
+      showNotification({ title: 'Error', message: 'Failed to send test email.', color: 'red', withClose: false });
     } finally {
       setLoadingTest(false);
     }
   };
 
+  // Basic Styles
+  const containerStyle = { padding: '20px', backgroundColor: 'white', color: 'black', minHeight: '100vh' };
+  const sectionStyle = { maxWidth: '600px', marginBottom: '40px' };
+  const fieldStyle = { marginBottom: '15px' };
+  const labelStyle = { display: 'block', fontWeight: 'bold', marginBottom: '5px' };
+  const inputStyle = { width: '100%', padding: '8px', border: '1px solid black', backgroundColor: 'white', color: 'black' };
+  const buttonStyle = { padding: '10px 20px', backgroundColor: 'black', color: 'white', border: 'none', cursor: 'pointer' };
+
   return (
-    <Container size="xl"> {/* Wrap content in Container */}
-      <Paper shadow="sm" radius="md" p="xl" withBorder> {/* Wrap content in Paper */}
-        <Title order={3} mb="xl">SMTP Settings</Title> {/* Adjusted margin-bottom */}
-        <Stack gap="md"> {/* Main stack for all form elements */}
-          <TextInput
-            label="SMTP Host"
-            name="host"
-            value={form.host}
-            onChange={handleChange}
-            placeholder="e.g., smtp.example.com"
+    <div style={containerStyle}>
+      <div style={sectionStyle}>
+        <h2 style={{ borderBottom: '1px solid black', paddingBottom: '10px' }}>SMTP Settings</h2>
+        
+        <div style={fieldStyle}>
+          <label style={labelStyle}>SMTP Host</label>
+          <input 
+            style={inputStyle} 
+            name="host" 
+            value={form.host} 
+            onChange={handleChange} 
+            placeholder="e.g., smtp.example.com" 
           />
-          <TextInput
-            label="Port"
-            name="port"
-            value={form.port}
-            onChange={handleChange}
-            placeholder="e.g., 587 or 465"
-            type="number" // Added type for better input experience
-          />
-          <Checkbox
-            label="Use SSL/TLS (secure connection)" // Clarified label
-            checked={form.secure}
-            onChange={(e) => setForm({ ...form, secure: e.currentTarget.checked })}
-          />
-          <TextInput
-            label="SMTP User (Email)"
-            name="user"
-            value={form.user}
-            onChange={handleChange}
-            placeholder="e.g., your_email@example.com"
-            type="email" // Added type for better input experience
-          />
-          <TextInput
-            label="Password / App Password"
-            name="pass"
-            type="password"
-            value={form.pass}
-            onChange={handleChange}
-            placeholder="Your SMTP password or app-specific password"
-          />
-          <TextInput
-            label="From Email Address" // Clarified label
-            name="from"
-            value={form.from}
-            onChange={handleChange}
-            placeholder="e.g., notifications@yourdomain.com"
-            type="email"
-          />
-          <Button onClick={saveSettings} loading={loadingSave} size="md" radius="md" mt="md"> {/* Added loading and styling */}
-            Save SMTP Settings
-          </Button>
-        </Stack>
+        </div>
 
-        <Title order={4} mt="xl" mb="md">Send Test Email</Title> {/* Adjusted margins */}
-        <Stack gap="md"> {/* Stack for test email section */}
-          <TextInput
-            label="Recipient Email" // Added label
-            placeholder="e.g., recipient@example.com"
-            value={testEmail}
-            onChange={(e) => setTestEmail(e.target.value)}
-            type="email"
+        <div style={fieldStyle}>
+          <label style={labelStyle}>Port</label>
+          <input 
+            style={inputStyle} 
+            type="number" 
+            name="port" 
+            value={form.port} 
+            onChange={handleChange} 
+            placeholder="587" 
           />
-          <Button onClick={sendTest} loading={loadingTest} size="md" radius="md"> {/* Added loading and styling */}
-            Send Test Email
-          </Button>
-        </Stack>
+        </div>
 
-        {/* Removed the direct message display as showNotification handles it */}
-        {/* {message && <Text mt="lg" color="blue">{message}</Text>} */}
-      </Paper>
-    </Container>
+        <div style={fieldStyle}>
+          <label style={{ ...labelStyle, display: 'inline-flex', alignItems: 'center', fontWeight: 'normal' }}>
+            <input 
+              type="checkbox" 
+              name="secure" 
+              checked={form.secure} 
+              onChange={handleChange} 
+              style={{ marginRight: '10px' }}
+            />
+            Use SSL/TLS (secure connection)
+          </label>
+        </div>
+
+        <div style={fieldStyle}>
+          <label style={labelStyle}>SMTP User (Email)</label>
+          <input 
+            style={inputStyle} 
+            type="email" 
+            name="user" 
+            value={form.user} 
+            onChange={handleChange} 
+          />
+        </div>
+
+        <div style={fieldStyle}>
+          <label style={labelStyle}>Password / App Password</label>
+          <input 
+            style={inputStyle} 
+            type="password" 
+            name="pass" 
+            value={form.pass} 
+            onChange={handleChange} 
+          />
+        </div>
+
+        <div style={fieldStyle}>
+          <label style={labelStyle}>From Email Address</label>
+          <input 
+            style={inputStyle} 
+            type="email" 
+            name="from" 
+            value={form.from} 
+            onChange={handleChange} 
+          />
+        </div>
+
+        <button 
+          onClick={saveSettings} 
+          disabled={loadingSave} 
+          style={buttonStyle}
+        >
+          {loadingSave ? 'Saving...' : 'Save SMTP Settings'}
+        </button>
+      </div>
+
+      <div style={sectionStyle}>
+        <h3 style={{ borderBottom: '1px solid black', paddingBottom: '10px' }}>Send Test Email</h3>
+        <div style={fieldStyle}>
+          <label style={labelStyle}>Recipient Email</label>
+          <input 
+            style={inputStyle} 
+            type="email" 
+            value={testEmail} 
+            onChange={(e) => setTestEmail(e.target.value)} 
+            placeholder="recipient@example.com"
+          />
+        </div>
+        <button 
+          onClick={sendTest} 
+          disabled={loadingTest} 
+          style={buttonStyle}
+        >
+          {loadingTest ? 'Sending...' : 'Send Test Email'}
+        </button>
+      </div>
+    </div>
   );
 }

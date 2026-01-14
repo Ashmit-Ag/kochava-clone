@@ -24,8 +24,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   // Temporarily keeping MantineProvider during migration - will remove once all components are migrated
   return (
     <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-      <MantineProvider forceColorScheme='dark'>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <MantineProvider forceColorScheme='light'>
         <Notifications position="top-right" zIndex={1000} />
           <Toaster position="top-right" />
         {children}

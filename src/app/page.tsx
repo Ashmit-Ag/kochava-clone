@@ -4,7 +4,7 @@ import '@mantine/core/styles.css';
 
 import { createTheme, MantineProvider } from '@mantine/core';
 // import PublisherSignup from './signup/page';
-import HomePage from './home/page';
+import Link from 'next/link';
 
 const theme = createTheme({
   /** Put your mantine theme override here */
@@ -12,8 +12,9 @@ const theme = createTheme({
 
 export default function App() {
   return (
-    <MantineProvider theme={theme}>
-      <HomePage/>
-    </MantineProvider>
+    <div className='flex w-dvw h-dvh justify-center items-center flex-col gap-5'>
+      <Link href={'/auth/login'}>Publisher Login</Link>
+      <Link href={'/auth/admin/login'}>Admin Login</Link>
+    </div>
   );
 }

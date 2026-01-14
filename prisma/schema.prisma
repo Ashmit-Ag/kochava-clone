@@ -1,4 +1,4 @@
-// Prisma Schema for TapNova Networks
+// Prisma Schema for Test Media Networks
 // Affiliate Marketing Platform Database
 
 generator client {

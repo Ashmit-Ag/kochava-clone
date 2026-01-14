@@ -8,7 +8,6 @@ import {
   Notification,
   Stack,
 } from '@mantine/core';
-import { DateInput } from '@mantine/dates';
 import { useState } from 'react';
 
 export default function PublisherOffersPage() {
@@ -69,35 +68,9 @@ export default function PublisherOffersPage() {
 
   return (
     <div className="w-full">
-      <Card
-        shadow=""
-        radius="xl"
-        withBorder={false}
-        p="lg"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
-          boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
-          backdropFilter: 'blur(20px)',
-        }}
-      >
-        {/* Removed Title for cleaner look */}
+      <Card withBorder p="lg">
         {loading ? (
-          <Stack gap="sm" style={{ width: 360 }}>
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div key={idx} className="animate-pulse">
-                <div style={{ marginBottom: 8 }}>
-                  <div className="h-4 w-32 bg-white/10 rounded mb-2" />
-                  <div className="h-10 w-full bg-white/5 rounded-lg border border-white/5" />
-                </div>
-              </div>
-            ))}
-            <div className="h-11 w-full bg-blue-500/20 rounded-lg mt-2 animate-pulse" />
-          </Stack>
+          <p>Loading</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ width: '100%' }}>
             <Stack gap="sm">
@@ -108,18 +81,8 @@ export default function PublisherOffersPage() {
                 onChange={handleChange}
                 required
                 placeholder="e.g. Amazon Affiliate Offer"
-                size="md"
-                styles={{
-                  input: {
-                    fontSize: 15,
-                    backgroundColor: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#E6EAF0',
-                    '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-                  },
-                  label: { color: '#E6EAF0' }
-                }}
               />
+  
               <TextInput
                 label="Payout"
                 name="payout"
@@ -127,18 +90,8 @@ export default function PublisherOffersPage() {
                 onChange={handleChange}
                 required
                 placeholder="e.g. $2.50"
-                size="md"
-                styles={{
-                  input: {
-                    fontSize: 15,
-                    backgroundColor: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#E6EAF0',
-                    '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-                  },
-                  label: { color: '#E6EAF0' }
-                }}
               />
+  
               <TextInput
                 label="Target Geo"
                 name="geo"
@@ -146,18 +99,8 @@ export default function PublisherOffersPage() {
                 onChange={handleChange}
                 required
                 placeholder="e.g. US, CA"
-                size="md"
-                styles={{
-                  input: {
-                    fontSize: 15,
-                    backgroundColor: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#E6EAF0',
-                    '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-                  },
-                  label: { color: '#E6EAF0' }
-                }}
               />
+  
               <TextInput
                 label="Offer Link"
                 name="offer_url"
@@ -165,47 +108,9 @@ export default function PublisherOffersPage() {
                 onChange={handleChange}
                 required
                 placeholder="https://..."
-                size="md"
-                styles={{
-                  input: {
-                    fontSize: 15,
-                    backgroundColor: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#E6EAF0',
-                    '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-                  },
-                  label: { color: '#E6EAF0' }
-                }}
               />
-              <DateInput
-                label="Expired At"
-                name="expired_at"
-                value={form.expired_at ? new Date(form.expired_at) : null}
-                onChange={value => {
-                  let date: Date | null = null;
-                  if (typeof value === 'string') {
-                    const parsed = new Date(value);
-                    date = isNaN(parsed.getTime()) ? null : parsed;
-                  } else if (value && Object.prototype.toString.call(value) === '[object Date]') {
-                    date = value as Date;
-                  }
-                  handleDateChange(date);
-                }}
-                placeholder="YYYY-MM-DD"
-                required
-                styles={{
-                  input: {
-                    fontSize: 15,
-                    backgroundColor: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#E6EAF0',
-                    '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-                  },
-                  label: { color: '#E6EAF0' }
-                }}
-                minDate={new Date()}
-                size="md"
-              />
+
+  
               <Textarea
                 label="Description"
                 name="description"
@@ -214,40 +119,16 @@ export default function PublisherOffersPage() {
                 required
                 placeholder="Describe the offer and requirements."
                 minRows={3}
-                size="md"
-                styles={{
-                  input: {
-                    fontSize: 15,
-                    backgroundColor: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#E6EAF0',
-                    '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-                  },
-                  label: { color: '#E6EAF0' }
-                }}
               />
-              {error && (
-                <Notification color="red" mt="sm">{error}</Notification>
-              )}
-              {success && (
-                <Notification color="green" mt="sm">{success}</Notification>
-              )}
+  
+              {error && <Notification color="red">{error}</Notification>}
+              {success && <Notification color="green">{success}</Notification>}
+  
               <Button
                 type="submit"
                 loading={loading}
-                style={{
-                  backgroundColor: 'rgba(59, 130, 246, 0.8)',
-                  color: '#E6EAF0',
-                  fontWeight: 600,
-                  letterSpacing: 0.2,
-                  border: '1px solid rgba(59, 130, 246, 0.3)',
-                  backdropFilter: 'blur(10px)',
-                  boxShadow: '0 8px 24px rgba(59, 130, 246, 0.3)',
-                }}
-                size="md"
-                radius="md"
-                mt="md"
                 fullWidth
+                mt="md"
               >
                 Add Offer
               </Button>
@@ -257,4 +138,5 @@ export default function PublisherOffersPage() {
       </Card>
     </div>
   );
+  
 }

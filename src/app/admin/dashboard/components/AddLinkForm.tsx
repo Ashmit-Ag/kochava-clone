@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Button, Select, Stack, Loader, MultiSelect } from '@mantine/core';
+import { Button, Select, MultiSelect } from '@mantine/core';
 import { showNotification } from '@/app/utils/notificationManager';
 
 interface AddLinkFormState {
@@ -12,35 +12,42 @@ interface AddLinkFormState {
 export default function AddLinkForm() {
   const [offers, setOffers] = useState<{ value: string; label: string }[]>([]);
   const [publisherOptions, setPublisherOptions] = useState<{ value: string; label: string }[]>([]);
-  const [form, setForm] = useState<AddLinkFormState>({ offer_id: '', publisher_ids: [], name: '' });
-  const [fetchingPublishers, setFetchingPublishers] = useState(false);
-  const [fetchingOffers, setFetchingOffers] = useState(false);
+  const [form, setForm] = useState<AddLinkFormState>({
+    offer_id: '',
+    publisher_ids: [],
+    name: '',
+  });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setFetchingOffers(true);
     fetch('/api/admin/offers')
       .then(res => res.json())
       .then(data => {
-        setOffers((data.offers || []).map((o: { id: string | number; name: string }) => ({ value: String(o.id), label: o.name })));
-      })
-      .finally(() => setFetchingOffers(false));
+        setOffers(
+          (data.offers || []).map((o: { id: string | number; name: string }) => ({
+            value: String(o.id),
+            label: o.name,
+          }))
+        );
+      });
   }, []);
 
-  // Fetch publishers for selected offer
   useEffect(() => {
     if (!form.offer_id) {
       setPublisherOptions([]);
       return;
     }
-    setFetchingPublishers(true);
     fetch(`/api/admin/offer_publishers/by-offer?offer_id=${form.offer_id}`)
       .then(res => res.json())
       .then(data => {
         const pubs = data.publishers || [];
-        setPublisherOptions((pubs).map((p: { id: string | number; name?: string; email?: string }) => ({ value: String(p.id), label: p.name || p.email || `Publisher ${p.id}` })));
-      })
-      .finally(() => setFetchingPublishers(false));
+        setPublisherOptions(
+          pubs.map((p: { id: string | number; name?: string; email?: string }) => ({
+            value: String(p.id),
+            label: p.name || p.email || `Publisher ${p.id}`,
+          }))
+        );
+      });
   }, [form.offer_id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,19 +61,21 @@ export default function AddLinkForm() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to add link');
+
       showNotification({
         title: 'Success',
         message: data.message || 'Links added successfully.',
         color: 'green',
-        withClose: false
+        withClose: false,
       });
+
       setForm({ offer_id: '', publisher_ids: [], name: '' });
     } catch (err) {
       showNotification({
         title: 'Error',
-        message: (err instanceof Error ? err.message : 'Failed to add link'),
+        message: err instanceof Error ? err.message : 'Failed to add link',
         color: 'red',
-        withClose: false
+        withClose: false,
       });
     } finally {
       setLoading(false);
@@ -75,38 +84,36 @@ export default function AddLinkForm() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Stack gap="md">
-        <Select
-          label="Select Offer"
-          placeholder={fetchingOffers ? 'Loading offers...' : 'Choose offer'}
-          data={offers}
-          value={form.offer_id}
-          onChange={value => setForm({ ...form, offer_id: value || '' })}
-          searchable
-          rightSection={fetchingOffers && <Loader size="xs" />}
-          required
-        />
-        <MultiSelect
-          label="Select Publishers"
-          placeholder={fetchingPublishers ? 'Loading publishers...' : 'Choose publishers'}
-          data={publisherOptions}
-          value={form.publisher_ids}
-          onChange={value => setForm({ ...form, publisher_ids: value })}
-          searchable
-          rightSection={fetchingPublishers && <Loader size="xs" />}
-          required
-        />
-        <input
-          type="text"
-          placeholder="Link Name"
-          value={form.name}
-          onChange={e => setForm({ ...form, name: e.target.value })}
-          style={{ padding: '8px', borderRadius: 4, border: '1px solid #ccc', fontSize: 14 }}
-        />
-        <Button type="submit" loading={loading} disabled={!form.offer_id || form.publisher_ids.length === 0}>
-          Add Link
-        </Button>
-      </Stack>
+      <Select
+        label="Select Offer"
+        data={offers}
+        value={form.offer_id}
+        onChange={value => setForm({ ...form, offer_id: value || '' })}
+        required
+      />
+
+      <MultiSelect
+        label="Select Publishers"
+        data={publisherOptions}
+        value={form.publisher_ids}
+        onChange={value => setForm({ ...form, publisher_ids: value })}
+        required
+      />
+
+      <input
+        type="text"
+        placeholder="Link Name"
+        value={form.name}
+        onChange={e => setForm({ ...form, name: e.target.value })}
+      />
+
+      <Button
+        type="submit"
+        loading={loading}
+        disabled={!form.offer_id || form.publisher_ids.length === 0}
+      >
+        Add Link
+      </Button>
     </form>
   );
 }

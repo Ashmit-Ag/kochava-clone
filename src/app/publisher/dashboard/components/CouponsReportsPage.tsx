@@ -57,46 +57,32 @@ export default function CouponsReportsPage() {
   }, [session]);
 
   if (loading) return (
-    <Card shadow="md" radius="md" withBorder>
-      <Skeleton height={32} width="40%" mb="md" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-    </Card>
+    <p>Loading</p>
   );
   if (error) return null;
 
   return (
-    <Card shadow="md" radius="md" withBorder>
+    <Card withBorder>
       {reports.length === 0 ? (
         <Text>No coupon reports found.</Text>
       ) : (
-        <Table striped highlightOnHover withTableBorder>
+        <Table withTableBorder>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconDiscount size={18} /> Code</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconGift size={18} /> Offer</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCoin size={18} /> Total Uses</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCoin size={18} /> Total Revenue</Group></Table.Th>
+              <Table.Th>Code</Table.Th>
+              <Table.Th>Offer</Table.Th>
+              <Table.Th>Total Uses</Table.Th>
+              <Table.Th>Total Revenue</Table.Th>
             </Table.Tr>
           </Table.Thead>
+  
           <Table.Tbody>
             {reports.map((report) => (
               <Table.Tr key={report.id}>
-                <Table.Td>
-                  <Text variant="light" style={{ fontSize: 14 }}>{report.code}</Text>
-                </Table.Td>
-                <Table.Td>
-                  <Text  variant="light" style={{ fontSize: 14 }}>{report.offer_name}</Text>
-                </Table.Td>
-                <Table.Td>
-                  <Badge color="green" variant="light" style={{ fontSize: 14 }}>{report.total_uses}</Badge>
-                </Table.Td>
-                <Table.Td>
-                  <Badge color="yellow" variant="light" style={{ fontSize: 14 }}>{report.total_revenue}</Badge>
-                </Table.Td>
+                <Table.Td>{report.code}</Table.Td>
+                <Table.Td>{report.offer_name}</Table.Td>
+                <Table.Td>{report.total_uses}</Table.Td>
+                <Table.Td>{report.total_revenue}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -104,4 +90,5 @@ export default function CouponsReportsPage() {
       )}
     </Card>
   );
+  
 }

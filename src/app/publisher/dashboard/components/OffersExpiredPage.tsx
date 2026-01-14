@@ -64,66 +64,54 @@ export default function OffersExpiredPage() {
   }, [session]);
 
   if (loading) return (
-    <Card shadow="md" radius="md" withBorder>
-      <Skeleton height={32} width="40%" mb="md" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-    </Card>
+    <p>Loading</p>
   );
   if (error) return null;
 
   return (
-    <Card shadow="md" radius="md" withBorder>
-      {offers.length === 0 ? (
-        <Text>No expired offers found.</Text>
-      ) : (
-        <Table striped highlightOnHover withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              {/* Always show Name */}
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconGift size={18} /> Name</Group></Table.Th>
-              {/* Hide Payout on mobile */}
-              {!isMobile && <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCoin size={18} /> Payout</Group></Table.Th>}
-              {/* Hide Geo on mobile */}
-              {!isMobile && <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconMapPin size={18} /> Geo</Group></Table.Th>}
-              {/* Hide Description on mobile */}
-              {!isMobile && <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconInfoCircle size={18} /> Description</Group></Table.Th>}
-              {/* Always show Expired At */}
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCalendarX size={18} /> Expired At</Group></Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {offers.map((offer) => (
-              <Table.Tr key={offer.id}>
-                <Table.Td>
-                  <Text fw={500} style={{ fontSize: 16 }}>{offer.name}</Text>
-                </Table.Td>
-                {!isMobile && (
-                  <Table.Td>
-                    <Badge color="blue" variant="light" style={{ fontSize: 14 }}>{offer.payout}</Badge>
-                  </Table.Td>
-                )}
-                {!isMobile && (
-                  <Table.Td>
-                    <Badge color="teal" variant="light" style={{ fontSize: 14 }}>{offer.geo}</Badge>
-                  </Table.Td>
-                )}
-                {!isMobile && (
-                  <Table.Td>
-                    <Text size="sm" c="dimmed" lineClamp={2} style={{ fontSize: 14 }}>{offer.description}</Text>
-                  </Table.Td>
-                )}
-                <Table.Td>
-                  <Badge color="gray" variant="light" style={{ fontSize: 14 }}>{new Date(offer.expired_at).toLocaleString()}</Badge>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      )}
-    </Card>
+    <Card withBorder>
+  {offers.length === 0 ? (
+    <Text>No expired offers found.</Text>
+  ) : (
+    <Table withTableBorder>
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th>Name</Table.Th>
+          {!isMobile && <Table.Th>Payout</Table.Th>}
+          {!isMobile && <Table.Th>Geo</Table.Th>}
+          {!isMobile && <Table.Th>Description</Table.Th>}
+          <Table.Th>Expired At</Table.Th>
+        </Table.Tr>
+      </Table.Thead>
+
+      <Table.Tbody>
+        {offers.map((offer) => (
+          <Table.Tr key={offer.id}>
+            <Table.Td>
+              <Text fw={500}>{offer.name}</Text>
+            </Table.Td>
+
+            {!isMobile && <Table.Td>{offer.payout}</Table.Td>}
+
+            {!isMobile && <Table.Td>{offer.geo}</Table.Td>}
+
+            {!isMobile && (
+              <Table.Td>
+                <Text size="sm" lineClamp={2}>
+                  {offer.description}
+                </Text>
+              </Table.Td>
+            )}
+
+            <Table.Td>
+              {new Date(offer.expired_at).toLocaleString()}
+            </Table.Td>
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
+  )}
+</Card>
+
   );
 }

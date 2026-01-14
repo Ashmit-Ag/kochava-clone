@@ -148,85 +148,32 @@ useEffect(() => {
         px="xl"
         py="md"
         style={{ 
-          backgroundColor: 'var(--card)',
+          backgroundColor: 'white',
           borderBottom: '1px solid var(--border)',
           position: 'sticky',
           top: 0,
-          zIndex: 10
+          zIndex: 10,
+          color: 'black'
         }}
       >
         {isMobile ? (
           <Box style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Image
-              src="/assests/logo.png"
-              alt="Logo"
-              width={32}
-              height={32}
-              style={{ cursor: 'pointer', flexShrink: 0 }}
-              onClick={() => setSidebarOpen(true)}
-            />
-            <Title order={4} style={{ color: 'var(--foreground)', fontSize: '16px', whiteSpace: 'nowrap' }}>
+            <Title order={4} style={{ color: 'black', fontSize: '16px', whiteSpace: 'nowrap' }}>
               {getTabTitle(activeTab)}
             </Title>
           </Box>
         ) : (
-          <Title order={3} style={{ color: 'var(--foreground)', marginRight: 24, minWidth: 180 }}>
-            {getTabTitle(activeTab)}
-          </Title>
+          // <Title order={3} style={{color:'black', marginRight: 24, minWidth: 180 }}>
+          // </Title>
+          <h2 className='text-black font-bold text-2xl'>
+        {getTabTitle(activeTab)}
+          </h2>
         )}
 
         {/* Action buttons and avatar: desktop vs mobile */}
         <Group gap={0}>
           {/* Date Picker - only show on dashboard tab */}
-          {activeTab === 'dashboard' && dateRange && onDateRangeChange && (
-            <Box
-              style={{
-                marginRight: isMobile ? 8 : 12,
-                display: isMobile ? 'none' : 'block',
-              }}
-            >
-              <DatePickerInput
-                type="range"
-                placeholder="Pick dates range"
-                value={dateRange}
-                onChange={(value) => onDateRangeChange(value as unknown as [Date | null, Date | null])}
-                clearable={false}
-                numberOfColumns={2}
-                popoverProps={{
-                  styles: {
-                    dropdown: {
-                      backgroundColor: 'var(--card)',
-                      border: '1px solid var(--border)',
-                      boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
-                      padding: 8,
-                    },
-                  },
-                }}
-                styles={{
-                  input: {
-                    background: 'transparent',
-                    border: '1px solid var(--border)',
-                    borderRadius: '9999px',
-                    color: 'var(--foreground)',
-                    height: '34px',
-                    paddingLeft: '32px',
-                    paddingRight: '12px',
-                    width: '260px',
-                    fontSize: '13px',
-                    fontWeight: 500,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  },
-                  placeholder: {
-                    color: 'var(--muted-foreground)',
-                  },
-                }}
-                leftSection={<Calendar size={16} style={{ color: 'var(--muted-foreground)', marginLeft: 6 }} />}
-                leftSectionPointerEvents="none"
-              />
-            </Box>
-          )}
+          
           {isMobile ? (
             <>
               {activeTab === 'postback' && (
@@ -254,7 +201,7 @@ useEffect(() => {
                   <IconPlus size={20} />
                 </Button>
               )}
-              <Button
+              {/* <Button
                 variant="light"
                 color="blue"
                 size="sm"
@@ -276,7 +223,7 @@ useEffect(() => {
                 onClick={() => window.open('/admin/dashboard/documentation', '_blank')}
               >
                 <IconFileText size={20} />
-              </Button>
+              </Button> */}
             </>
           ) : (
             <>
@@ -303,7 +250,7 @@ useEffect(() => {
                   + Add Link
                 </Button>
               )}
-              <Button
+              {/* <Button
                 variant="light"
                 color="blue"
                 size="sm"
@@ -323,7 +270,7 @@ useEffect(() => {
                 onClick={() => window.open('/admin/dashboard/documentation', '_blank')}
               >
                 Documentation
-              </Button>
+              </Button> */}
             </>
           )}
           <Menu shadow="md" width={180} position="bottom-end">

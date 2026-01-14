@@ -139,33 +139,15 @@ export default function CouponsPage() {
   const showPagination = coupons.length >= itemsPerPage || page > 1;
 
   return (
-    <Card
-      shadow=""
-      radius="26px"
-      withBorder={false}
-      style={{
-        background: 'rgba(128, 128, 128, 0.1)',
-        border: '1px solid rgba(255,255,255,0.15)',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.1)',
-        backdropFilter: 'blur(20px)',
-      }}
-    >
+    <Card withBorder>
       <Flex gap="md" mb="md" direction={isMobile ? 'column' : 'row'}>
         <TextInput
-          leftSection={<IconSearch size={16} style={{ color: 'rgba(255,255,255,0.6)' }} />}
           placeholder="Search by code or offer..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)} // Only update search state
-          style={{ flexGrow: 1, minWidth: '250px' }}
-          styles={{
-            input: {
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: '#E6EAF0',
-              '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-            }
-          }}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{ flexGrow: 1, minWidth: 250 }}
         />
+  
         <Select
           placeholder="Filter status"
           value={statusFilter}
@@ -178,107 +160,77 @@ export default function CouponsPage() {
           data={[
             { label: 'All', value: 'all' },
             { label: 'Active', value: 'active' },
-            { label: 'Expired', value: 'expired' }
+            { label: 'Expired', value: 'expired' },
           ]}
-          styles={{
-            input: {
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: '#E6EAF0',
-              '&::placeholder': { color: 'rgba(255,255,255,0.5)' }
-            },
-            dropdown: {
-              backgroundColor: '#0B0F16',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '12px'
-            },
-            option: {
-              color: '#E6EAF0',
-              '&[data-selected]': {
-                backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                color: '#3B82F6'
-              },
-              '&:hover': {
-                backgroundColor: 'rgba(255,255,255,0.05)'
-              }
-            }
-          }}
         />
       </Flex>
-
+  
       {coupons.length === 0 ? (
         <Text>No coupons found.</Text>
       ) : (
         <>
-          <Table striped highlightOnHover withTableBorder>
+          <Table withTableBorder>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconDiscount size={18} /> Code</Group></Table.Th>
-                {!isMobile && <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconInfoCircle size={18} /> Description</Group></Table.Th>}
-                <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconGift size={18} /> Offer</Group></Table.Th>
-                {!isMobile && <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCalendar size={18} /> Valid From</Group></Table.Th>}
-                {!isMobile && <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCalendar size={18} /> Valid To</Group></Table.Th>}
-                <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconPercentage size={18} /> Discount</Group></Table.Th>
-                <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCheck size={18} /> Status</Group></Table.Th>
+                <Table.Th>Code</Table.Th>
+                {!isMobile && <Table.Th>Description</Table.Th>}
+                <Table.Th>Offer</Table.Th>
+                {!isMobile && <Table.Th>Valid From</Table.Th>}
+                {!isMobile && <Table.Th>Valid To</Table.Th>}
+                <Table.Th>Discount</Table.Th>
+                <Table.Th>Status</Table.Th>
               </Table.Tr>
             </Table.Thead>
+  
             <Table.Tbody>
               {coupons.map((coupon) => (
                 <Table.Tr key={coupon.id}>
-                  <Table.Td><Text style={{ fontSize: 14 }}>{coupon.code}</Text></Table.Td>
+                  <Table.Td>{coupon.code}</Table.Td>
+  
                   {!isMobile && (
                     <Table.Td>
-                      <Text size="sm" c="dimmed" lineClamp={2} style={{ fontSize: 14 }}>{coupon.description}</Text>
+                      <Text size="sm" lineClamp={2}>
+                        {coupon.description}
+                      </Text>
                     </Table.Td>
                   )}
-                  <Table.Td><Text style={{ fontSize: 14 }}>{coupon.offer_name}</Text></Table.Td>
+  
+                  <Table.Td>{coupon.offer_name}</Table.Td>
+  
                   {!isMobile && (
                     <Table.Td>
-                      <Badge color="gray" variant="light" style={{ fontSize: 14 }}>
-                        {new Date(coupon.valid_from).toLocaleDateString()}
-                      </Badge>
+                      {new Date(coupon.valid_from).toLocaleDateString()}
                     </Table.Td>
                   )}
+  
                   {!isMobile && (
                     <Table.Td>
-                      <Badge color="gray" variant="light" style={{ fontSize: 14 }}>
-                        {new Date(coupon.valid_to).toLocaleDateString()}
-                      </Badge>
+                      {new Date(coupon.valid_to).toLocaleDateString()}
                     </Table.Td>
                   )}
-                  <Table.Td>
-                    <Badge color="blue" variant="light" style={{ fontSize: 14 }}>
-                      {coupon.discount_value}
-                    </Badge>
-                  </Table.Td>
-                  <Table.Td>
-                    <Badge
-                      color={coupon.status === 'active' ? 'green' : 'red'}
-                      variant="filled"
-                      style={{ fontSize: 14 }}
-                    >
-                      {coupon.status}
-                    </Badge>
-                  </Table.Td>
+  
+                  <Table.Td>{coupon.discount_value}</Table.Td>
+  
+                  <Table.Td>{coupon.status}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
           </Table>
-
+  
           {showPagination && (
             <Flex justify="space-between" mt="md">
               <Button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                variant="light"
               >
                 Previous
               </Button>
-              <Text size="sm" c="dimmed">Page {page}</Text>
+  
+              <Text size="sm">Page {page}</Text>
+  
               <Button
                 onClick={() => setPage((p) => p + 1)}
                 disabled={coupons.length < itemsPerPage}
-                variant="light"
               >
                 Next
               </Button>
@@ -288,4 +240,5 @@ export default function CouponsPage() {
       )}
     </Card>
   );
+  
 }

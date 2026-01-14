@@ -60,74 +60,63 @@ export default function ProductFeedPage() {
   }, [session]);
 
   if (loading) return (
-    <Card
-      shadow=""
-      radius="26px"
-      withBorder={false}
-        style={{
-          background: 'rgba(128, 128, 128, 0.1)',
-          border: '1px solid rgba(255,255,255,0.15)',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.1)',
-          backdropFilter: 'blur(20px)',
-        }}
-    >
-      <Skeleton height={32} width="40%" mb="md" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-      <Skeleton height={40} width="100%" mb="sm" />
-    </Card>
+    <p>
+    Loading
+    </p>
   );
   if (error) return null;
 
   return (
-    <Card
-      shadow=""
-      radius="26px"
-      withBorder={false}
-        style={{
-          background: 'rgba(128, 128, 128, 0.1)',
-          border: '1px solid rgba(255,255,255,0.15)',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.1)',
-          backdropFilter: 'blur(20px)',
-        }}
-    >
+    <Card withBorder>
       {products.length === 0 ? (
         <Text>No products found.</Text>
       ) : (
-        <Table striped highlightOnHover withTableBorder>
+        <Table withTableBorder>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconPhoto size={18} /> Image</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconTag size={18} /> Name</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconGift size={18} /> Offer</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconCoin size={18} /> Price</Group></Table.Th>
-              <Table.Th><Group gap={4} style={{ fontSize: 15 }}><IconExternalLink size={18} /> Link</Group></Table.Th>
+              <Table.Th>Image</Table.Th>
+              <Table.Th>Name</Table.Th>
+              <Table.Th>Offer</Table.Th>
+              <Table.Th>Price</Table.Th>
+              <Table.Th>Link</Table.Th>
             </Table.Tr>
           </Table.Thead>
+  
           <Table.Tbody>
             {products.map((product) => (
               <Table.Tr key={product.id}>
                 <Table.Td>
-                  <Image src={product.image_url} alt={product.name} width={48} height={48} style={{ objectFit: 'cover', borderRadius: 8, border: '1px solid #eee' }} />
+                  <Image
+                    src={product.image_url}
+                    alt={product.name}
+                    width={48}
+                    height={48}
+                  />
                 </Table.Td>
+  
                 <Table.Td>
-                  <Text fw={500} style={{ fontSize: 16 }}>{product.name}</Text>
+                  <Text fw={500}>{product.name}</Text>
                 </Table.Td>
+  
+                <Table.Td>{product.offer_name}</Table.Td>
+  
                 <Table.Td>
-                  <Badge color="blue" variant="light" style={{ fontSize: 14 }}>{product.offer_name}</Badge>
+                  {product.price} {product.currency}
                 </Table.Td>
-                <Table.Td>
-                  <Badge color="yellow" variant="light" style={{ fontSize: 14 }}>{product.price} {product.currency}</Badge>
-                </Table.Td>
+  
                 <Table.Td>
                   {product.url && product.url.startsWith('http') ? (
-                    <a href={product.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', textDecoration: 'underline', display: 'flex', alignItems: 'center', gap: 4, fontSize: 14 }}>
-                      View <IconExternalLink size={14} />
+                    <a
+                      href={product.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View
                     </a>
                   ) : (
-                    <span style={{ color: '#aaa', fontSize: 14 }}>N/A</span>
+                    <Text size="sm" c="dimmed">
+                      N/A
+                    </Text>
                   )}
                 </Table.Td>
               </Table.Tr>
@@ -137,4 +126,5 @@ export default function ProductFeedPage() {
       )}
     </Card>
   );
+  
 }

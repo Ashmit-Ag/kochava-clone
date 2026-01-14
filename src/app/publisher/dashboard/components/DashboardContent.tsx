@@ -279,766 +279,131 @@ export default function DashboardContent({ dateRange }: DashboardContentProps) {
   const isOverviewPositive = parseFloat(overviewPercentageChange) >= 0;
 
   return (
-    <Box p="0.5rem">
+    <Box p="sm">
       {loading ? (
         <>
-          {/* 1. Key Metrics Row Skeleton (3 Cols) */}
-          <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md" mb="xl">
-            {[...Array(3)].map((_, i) => (
-              <div
-                key={i}
-                className="p-4 rounded-xl border border-white/5 bg-[#0A0A0C]/40 backdrop-blur-md relative overflow-hidden"
-              >
-                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer" style={{ transform: 'skewX(-20deg)' }}></div>
-                <div className="flex justify-between items-start mb-2">
-                  <div className="h-8 w-8 rounded-lg bg-zinc-800/50 animate-pulse"></div>
-                </div>
-                <div className="h-3 w-24 bg-zinc-800/50 rounded animate-pulse mb-2"></div>
-                <div className="h-6 w-32 bg-zinc-800/80 rounded animate-pulse mb-2"></div>
-                <div className="h-3 w-16 bg-zinc-800/50 rounded animate-pulse"></div>
-              </div>
-            ))}
-          </SimpleGrid>
-
-          {/* 2. Main Grid Skeleton */}
-          <Grid gutter="md" mb="md">
-            {/* Left Column (Span 4 on desktop, full width on mobile) */}
-            <Grid.Col span={{ base: 12, lg: 4 }}>
-              <div className="flex flex-col gap-4">
-                {/* Overview Card Skeleton */}
-                <div className="w-full h-[520px] rounded-xl border border-white/5 bg-[#0A0A0C]/40 backdrop-blur-md p-6 relative overflow-hidden flex flex-col">
-                  <div className="flex justify-between items-center mb-6">
-                    <div className="h-5 w-32 bg-zinc-800/80 rounded animate-pulse"></div>
-                    <div className="h-5 w-5 bg-zinc-800/50 rounded-full animate-pulse"></div>
-                  </div>
-                  <div className="h-10 w-full bg-zinc-800/30 rounded-lg animate-pulse mb-8"></div>
-                  <div className="flex-1 w-full bg-zinc-800/20 rounded-xl animate-pulse mb-6"></div>
-                  <div className="flex justify-between items-end">
-                    <div className="h-10 w-24 bg-zinc-800/60 rounded animate-pulse"></div>
-                    <div className="h-4 w-20 bg-zinc-800/40 rounded animate-pulse"></div>
-                  </div>
-                </div>
-
-                {/* Current Week Clicks Skeleton */}
-                <div className="w-full h-[300px] rounded-xl border border-white/5 bg-[#0A0A0C]/40 backdrop-blur-md p-6 relative overflow-hidden flex flex-col">
-                  <div className="h-5 w-40 bg-zinc-800/80 rounded animate-pulse mb-4"></div>
-                  <div className="flex-1 w-full bg-zinc-800/20 rounded-xl animate-pulse"></div>
-                </div>
-              </div>
-            </Grid.Col>
-
-            {/* Right Column (Span 8 on desktop, full width on mobile) */}
-            <Grid.Col span={{ base: 12, lg: 8 }}>
-              <div className="flex flex-col gap-4">
-                {/* Balance Card Skeleton */}
-                <div className="w-full h-[384px] rounded-xl border border-white/5 bg-[#0A0A0C]/40 backdrop-blur-md p-6 relative overflow-hidden flex flex-col">
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="h-10 w-48 bg-zinc-800/80 rounded animate-pulse"></div>
-                    <div className="h-6 w-16 bg-zinc-800/50 rounded animate-pulse"></div>
-                  </div>
-                  <div className="h-4 w-32 bg-zinc-800/40 rounded animate-pulse mb-6"></div>
-                  <div className="flex-1 w-full bg-zinc-800/20 rounded-xl animate-pulse"></div>
-                </div>
-
-                {/* Traffic Sources Skeleton */}
-                <div className="w-full h-[384px] rounded-xl border border-white/5 bg-[#0A0A0C]/40 backdrop-blur-md p-0 relative overflow-hidden flex flex-col">
-                  <div className="p-6 border-b border-white/5">
-                    <div className="h-6 w-48 bg-zinc-800/80 rounded animate-pulse"></div>
-                  </div>
-                  <div className="p-4 space-y-3">
-                    {[...Array(5)].map((_, i) => (
-                      <div key={i} className="h-12 w-full bg-zinc-800/30 rounded-lg animate-pulse"></div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Grid.Col>
-          </Grid>
-
-          {/* 3. Bottom Charts Skeleton (2 Cols) */}
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-            {[...Array(3)].map((_, i) => (
-              <div
-                key={i}
-                className="h-[350px] rounded-xl border border-white/5 bg-[#0A0A0C]/40 backdrop-blur-md p-6 relative overflow-hidden flex flex-col"
-              >
-                <div className="h-5 w-40 bg-zinc-800/80 rounded animate-pulse mb-4"></div>
-                <div className="flex-1 w-full bg-zinc-800/20 rounded-xl animate-pulse"></div>
-              </div>
-            ))}
-          </SimpleGrid>
+          {/* Top Metrics Skeleton */}
+          Loading
         </>
       ) : error ? null : (
         <>
-          {/* Key Metrics Row - New Addition */}
-          <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm" mb="lg">
-            {/* Clicks This Month */}
-            <NeoCard variant="glass" className="p-3 md:p-4 backdrop-blur-xl border border-white/10 relative overflow-hidden group" style={{ background: 'rgba(255, 255, 255, 0.03)' }}>
-              <div className="absolute right-2 top-2 p-1.5 md:p-2 rounded-lg bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500/20 transition-colors">
-                <IconArrowRight size={18} className="md:w-5 md:h-5" />
-              </div>
-              <div className="text-zinc-400 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">Clicks This Month</div>
-              <div className="text-2xl md:text-3xl font-bold text-white mb-2">{formatNumber(dashboardData.clicksThisMonth)}</div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className={`text-xs font-bold ${isClicksPositive ? 'text-green-400' : 'text-red-400'}`}>
-                  {isClicksPositive ? '▲' : '▼'} {clicksPercentageChange}%
-                </div>
-                <span className="text-[9px] md:text-[10px] text-zinc-500">vs target ({CLICK_MONTHLY_TARGET})</span>
-              </div>
-              <div className="text-[9px] md:text-[10px] text-zinc-500">
-                Previous month: {formatNumber(dashboardData.clicksPreviousMonth)} clicks
-              </div>
-            </NeoCard>
-
-            {/* Sales (Conversions) This Month */}
-            <NeoCard variant="glass" className="p-3 md:p-4 backdrop-blur-xl border border-white/10 relative overflow-hidden group" style={{ background: 'rgba(255, 255, 255, 0.03)' }}>
-              <div className="absolute right-2 top-2 p-1.5 md:p-2 rounded-lg bg-green-500/10 text-green-400 group-hover:bg-green-500/20 transition-colors">
-                <IconCircleCheck size={18} className="md:w-5 md:h-5" />
-              </div>
-              <div className="text-zinc-400 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">Total conversions</div>
-              <div className="text-2xl md:text-3xl font-bold text-white mb-2">{formatNumber(dashboardData.salesThisMonth)}</div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className={`text-xs font-bold ${isSalesPositive ? 'text-green-400' : 'text-red-400'}`}>
-                  {isSalesPositive ? '▲' : '▼'} {salesPercentageChange}%
-                </div>
-                <span className="text-[9px] md:text-[10px] text-zinc-500">vs target ({SALES_MONTHLY_TARGET})</span>
-              </div>
-              <div className="text-[9px] md:text-[10px] text-zinc-500">
-                Previous month: {formatNumber(dashboardData.salesPreviousMonth)} conversions
-              </div>
-            </NeoCard>
-
-            {/* Conversion Rate % This Month */}
-            <NeoCard variant="glass" className="p-3 md:p-4 backdrop-blur-xl border border-white/10 relative overflow-hidden group" style={{ background: 'rgba(255, 255, 255, 0.03)' }}>
-              <div className="absolute right-2 top-2 p-1.5 md:p-2 rounded-lg bg-purple-500/10 text-purple-400 group-hover:bg-purple-500/20 transition-colors">
-                <IconPercentage size={18} className="md:w-5 md:h-5" />
-              </div>
-              <div className="text-zinc-400 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">Conversion Rate %</div>
-              <div className="text-2xl md:text-3xl font-bold text-white mb-2">{currentConversionRate.toFixed(2)}%</div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className={`text-xs font-bold ${isConversionRatePositive ? 'text-green-400' : 'text-red-400'}`}>
-                  {isConversionRatePositive ? '▲' : '▼'} {Math.abs(conversionRateChange).toFixed(2)}%
-                </div>
-                <span className="text-[9px] md:text-[10px] text-zinc-500">vs previous month</span>
-              </div>
-              <div className="text-[9px] md:text-[10px] text-zinc-500">
-                Previous month: {previousConversionRate.toFixed(2)}%
-              </div>
-            </NeoCard>
+          {/* Key Metrics */}
+          <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md" mb="lg">
+            <Card withBorder>
+              <Text size="xs">Clicks This Month</Text>
+              <Text fw={700} size="xl">
+                {formatNumber(dashboardData.clicksThisMonth)}
+              </Text>
+            </Card>
+  
+            <Card withBorder>
+              <Text size="xs">Conversions This Month</Text>
+              <Text fw={700} size="xl">
+                {formatNumber(dashboardData.salesThisMonth)}
+              </Text>
+            </Card>
+  
+            <Card withBorder>
+              <Text size="xs">Conversion Rate</Text>
+              <Text fw={700} size="xl">
+                {currentConversionRate.toFixed(2)}%
+              </Text>
+            </Card>
           </SimpleGrid>
-
+  
           <Grid gutter="md" mb="md">
-            {/* Left Column (Span 4 on desktop, full width on mobile) */}
+            {/* Left Column */}
             <Grid.Col span={{ base: 12, lg: 4 }}>
-              <div className="flex flex-col gap-4 h-full">
-                {/* Card 1: Overview (My Campaigns) */}
-                <div className="flex flex-col">
-                  {/* External Header */}
-                  <div className="mb-4 pl-1">
-                    <div className="flex justify-between items-center mb-1">
-                      <h2 className="text-lg font-bold text-white">Statistics</h2>
-                    </div>
-                    <p className="text-xs text-zinc-500">
-                      Overview of your campaign performance statistics.
-                    </p>
-                  </div>
-
-                  <NeoCard
-                    variant="glass"
-                    className="w-full backdrop-blur-xl border border-white/20 active:scale-[0.99] transition-transform duration-300 relative overflow-hidden"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)'
-                    }}
-                  >
-                    {/* Ambient Glows */}
-                    <div className="absolute top-0 left-0 w-72 h-72 bg-white/20 blur-[120px] rounded-full pointer-events-none" />
-                    <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-500/30 blur-[140px] rounded-full pointer-events-none" />
-
-                    <div className="flex flex-col h-full p-4 md:p-6 relative z-10">
-                      {/* Card Internal Header */}
-                      <div className="flex justify-between items-start mb-3">
-                        <h3 className="text-lg font-medium text-white">Overview</h3>
-                        <IconInfoCircle size={18} className="text-zinc-500 cursor-pointer hover:text-zinc-300" />
-                      </div>
-
-                      {/* Quick Stats Row */}
-                      <div className="grid grid-cols-3 gap-1.5 md:gap-2 mb-4">
-                        <div className="bg-white/5 rounded-sm p-1.5 md:p-2 border border-white/5">
-                          <div className="text-[9px] md:text-[10px] text-zinc-500 mb-0.5 truncate">Total Clicks</div>
-                          <div className="text-base md:text-lg font-bold text-white">{formatNumber(dashboardData.totalClicks)}</div>
-                        </div>
-                        <div className="bg-white/5 rounded-sm p-1.5 md:p-2 border border-white/5">
-                          <div className="text-[9px] md:text-[10px] text-zinc-500 mb-0.5 truncate">Conversions</div>
-                          <div className="text-base md:text-lg font-bold text-green-400">{formatNumber(dashboardData.totalConversions)}</div>
-                        </div>
-                        <div className="bg-white/5 rounded-sm p-1.5 md:p-2 border border-white/5">
-                          <div className="text-[9px] md:text-[10px] text-zinc-500 mb-0.5 truncate">Earning</div>
-                          <div className="text-base md:text-lg font-bold text-blue-400">₹{formatNumber(dashboardData.commissionThisMonth, true)}</div>
-                        </div>
-                      </div>
-
-                      {/* Chart Area */}
-                      <div
-                        className="w-full h-[150px] relative mt-3 md:mt-4"
-                        style={{
-                          marginLeft: '-16px',
-                          marginRight: '-16px',
-                          paddingLeft: 0,
-                          paddingRight: 0,
-                          width: 'calc(100% + 32px)',
-                        }}
-                      >
-                        <AreaChart
-                          h={150}
-                          data={activeOverviewSeries}
-                          dataKey="period"
-                          series={[{ name: 'clicks', color: primary }]}
-                          curveType="monotone"
-                          withXAxis={true}
-                          withYAxis={false}
-                          gridAxis="none"
-                          withDots={false}
-                          strokeWidth={1.5}
-                          fillOpacity={0.2}
-                          textColor="#9CA3AF"
-                          xAxisProps={{
-                            tick: { fill: '#9CA3AF', fontSize: 11 },
-                            tickLine: { stroke: '#374151' },
-                            axisLine: { stroke: '#374151' }
-                          }}
-                          tooltipProps={{
-                            content: ({ payload }) => {
-                              if (!payload || !payload[0]) return null;
-                              const { period, clicks } = payload[0].payload;
-                              // % change vs previous point in the ACTIVE series
-                              const idx = activeOverviewSeries.findIndex(p => p.period === period);
-                              const prevValue = idx > 0 ? activeOverviewSeries[idx - 1]?.clicks ?? clicks : clicks;
-                              const change = prevValue > 0 ? ((clicks - prevValue) / prevValue * 100).toFixed(2) : "0.00";
-                              const isUp = Number(change) >= 0;
-
-                              return (
-                                <div className="bg-[#121420]/95 border border-white/10 p-3 rounded-xl shadow-2xl backdrop-blur-md min-w-[100px]">
-                                  <div className="flex flex-col gap-0.5">
-                                    <div className="text-[10px] text-zinc-400 mb-1">{period}</div>
-                                    <div className="text-sm font-bold text-white tracking-tight">{formatNumber(clicks)}</div>
-                                    <div className={`text-[10px] font-bold mt-1 ${isUp ? 'text-blue-400' : 'text-red-400'}`}>
-                                      {isUp ? '+' : ''} {change} %
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            }
-                          }}
-                        />
-                      </div>
-
-                      {/* Footer Stats */}
-                      <div className="mt-3 md:mt-4 flex justify-between items-end">
-                        <div className="flex items-center gap-1">
-                          <div className={`text-2xl md:text-3xl font-bold mb-1 ${isOverviewPositive ? 'text-blue-500' : 'text-red-500'}`}>{isOverviewPositive ? '+' : ''}</div>
-                          <div className="text-3xl md:text-4xl font-bold text-white tracking-tight">{Math.abs(Number(overviewPercentageChange))}<span className="text-xl md:text-2xl text-white ml-1">%</span></div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-[9px] md:text-[10px] text-zinc-600">Last updated</div>
-                          <div className="text-[10px] md:text-[11px] font-medium text-zinc-400">
-                            Today, {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </NeoCard>
-                </div>
-
-                {/* Current Week / Selected Period Clicks */}
-                <NeoCard
-                  variant="glass"
-                  className="w-full min-h-[260px] backdrop-blur-xl border border-white/20 pt-4 px-4 md:pt-5 md:px-5 pb-0 flex flex-col overflow-hidden"
-                  style={{ background: 'rgba(255, 255, 255, 0.05)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)' }}
-                >
-                  <div className="flex justify-between items-center mb-2">
-                    <h3 className="text-base md:text-lg font-medium text-white">Selected Period Clicks</h3>
-                  </div>
-                  <div className="text-2xl md:text-3xl font-bold text-white mb-3 md:mb-4">
-                    {formatNumber(dashboardData.clicksOverTime.reduce((acc, curr) => acc + curr.clicks, 0))}
-                  </div>
-                  <div
-                    className="w-full h-[180px] md:h-[220px] relative mt-3 md:mt-4"
-                    style={{
-                      marginLeft: '-16px',
-                      marginRight: '-16px',
-                      marginBottom: 0,
-                      paddingLeft: 0,
-                      paddingRight: 0,
-                      paddingBottom: 0,
-                      width: 'calc(100% + 32px)',
-                    }}
-                  >
-                    <BarChart
-                      h={220}
-                      data={dashboardData.clicksOverTime.map(d => ({
-                        period: formatChartDate(d.period),
-                        daily_clicks: d.clicks
-                      }))}
-                      dataKey="period"
-                      series={[{ name: 'daily_clicks', color: primary }]}
-                      withTooltip
-                      textColor="#9CA3AF"
-                      xAxisProps={{
-                        tick: { fill: '#9CA3AF', fontSize: 11 },
-                        tickLine: { stroke: '#374151' },
-                        axisLine: { stroke: '#374151' }
-                      }}
-                      yAxisProps={{
-                        tick: { fill: '#9CA3AF', fontSize: 11 },
-                        tickLine: { stroke: '#374151' },
-                        axisLine: { stroke: '#374151' },
-                        width: 30
-                      }}
-                      tooltipProps={{
-                        content: ({ payload }) => {
-                          if (!payload || !payload[0]) return null;
-                          const { period, daily_clicks } = payload[0].payload;
-                          return (
-                            <div className="bg-[#121420]/95 border border-white/10 p-3 rounded-xl shadow-2xl backdrop-blur-md min-w-[100px]">
-                              <div className="flex flex-col gap-0.5">
-                                <div className="text-[10px] text-zinc-400 mb-1">{period}</div>
-                                <div className="text-sm font-bold text-white tracking-tight">{formatNumber(daily_clicks)} clicks</div>
-                              </div>
-                            </div>
-                          );
-                        },
-                      }}
-                    />
-                  </div>
-                </NeoCard>
-              </div>
+              <Card withBorder mb="md">
+                <Text fw={600} mb="xs">Overview</Text>
+                <AreaChart
+                  h={180}
+                  data={activeOverviewSeries}
+                  dataKey="period"
+                  series={[{ name: 'clicks', color: 'blue' }]}
+                  withDots={false}
+                />
+              </Card>
+  
+              <Card withBorder>
+                <Text fw={600} mb="xs">Selected Period Clicks</Text>
+                <BarChart
+                  h={180}
+                  data={dashboardData.clicksOverTime}
+                  dataKey="period"
+                  series={[{ name: 'clicks', color: 'blue' }]}
+                />
+              </Card>
             </Grid.Col>
-
-            {/* Right Column (Span 8 on desktop, full width on mobile) */}
+  
+            {/* Right Column */}
             <Grid.Col span={{ base: 12, lg: 8 }}>
-              <div className="flex flex-col gap-4 h-full">
-                {/* Row 1: Balance (Full Width now that Ads is gone) */}
-                <div className="grid grid-cols-12 gap-4">
-                  {/* Total Balance */}
-                  <div className="col-span-12">
-                    <div className="flex flex-col h-full">
-                      {/* External Header */}
-                      <div className="mb-4 pl-1">
-                        <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
-                          <h2 className="text-lg font-bold text-white">Total Balance</h2>
-                          <Badge
-                            variant="filled"
-                            color="dark"
-                            radius="md"
-                            size="lg"
-                            className="bg-zinc-800 text-zinc-300 pr-2 cursor-pointer hover:bg-zinc-700 transition"
-                            rightSection={<IconChevronDown size={14} />}
-                          >
-                            INR
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-zinc-500">
-                          The sum of filtered commissions.
-                        </p>
-                      </div>
-
-                      <NeoCard
-                        variant="glass"
-                        className="min-h-[340px] backdrop-blur-xl border border-white/20 overflow-hidden flex flex-col active:scale-[0.99] transition-transform duration-300 relative"
-                        style={{ background: 'rgba(255, 255, 255, 0.05)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)' }}
-                      >
-                        {/* Subtle Yellow Gradient from Bottom Right */}
-                        <div 
-                          className="absolute bottom-0 right-0 w-64 h-64 pointer-events-none"
-                          style={{
-                            background: 'radial-gradient(circle at bottom right, rgba(255, 193, 7, 0.15) 0%, rgba(255, 193, 7, 0.08) 30%, transparent 70%)',
-                            zIndex: 1
-                          }}
-                        />
-                        <div className="pt-4 px-4 md:pt-6 md:px-6 pb-0 relative z-10 flex flex-col h-full">
-                          {/* Top Stats */}
-                          <div className="flex flex-wrap justify-between items-start gap-2 mb-3 md:mb-4">
-                            <div className="flex items-center">
-                              <span className="text-blue-500 text-2xl md:text-3xl mr-1 font-light">₹</span>
-                              <span className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-                                {dashboardData.totalEarning.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                              </span>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-[10px] text-zinc-400 mb-1">vs last month</div>
-                              <div className={`text-xs font-bold px-1.5 py-0.5 rounded inline-block ${isCommissionPositive ? 'text-green-500 bg-green-500/10' : 'text-red-500 bg-red-500/10'}`}>
-                                {isCommissionPositive ? '+' : ''} {commissionPercentageChange} %
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Sub Stats Row */}
-                          <div className="flex justify-between items-center mb-2 md:mb-2">
-                            <div className="text-[11px] text-zinc-400 flex items-center">
-                              This month: <span className="text-white ml-1 font-medium">₹ {dashboardData.commissionThisMonth.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                            </div>
-                          </div>
-
-                          {/* Chart Area for Balance/Commissions */}
-                          <div
-                            className="w-full h-[180px] relative mt-3 md:mt-4"
-                            style={{
-                              marginLeft: '-16px',
-                              marginRight: '-16px',
-                              marginBottom: 0,
-                              paddingLeft: 0,
-                              paddingRight: 0,
-                              paddingBottom: 0,
-                              width: 'calc(100% + 32px)',
-                            }}
-                          >
-                            <AreaChart
-                              h={205}
-                              data={dashboardData.commissionsOverTime.length > 0 ? dashboardData.commissionsOverTime : emptyCommissions}
-                              dataKey="period"
-                              series={[{ name: 'commission', color: primary }]}
-                              curveType="monotone"
-                              withXAxis={true}
-                              withYAxis={false}
-                              gridAxis="none"
-                              withDots={false}
-                              strokeWidth={1.5}
-                              fillOpacity={0.2}
-                              textColor="#9CA3AF"
-                              xAxisProps={{
-                                tick: { fill: '#9CA3AF', fontSize: 11 },
-                                tickLine: { stroke: '#374151' },
-                                axisLine: { stroke: '#374151' }
-                              }}
-                              tooltipProps={{
-                                content: ({ payload }) => {
-                                  if (!payload || !payload[0]) return null;
-                                  const { period, commission } = payload[0].payload;
-                                  return (
-                                    <Box style={tooltipStyles}>
-                                      <Text fw={600} style={{ color: '#fff' }}>{period}</Text>
-                                      <Text style={{ color: '#fff' }}>Earning: ₹{formatNumber(commission, true)}</Text>
-                                    </Box>
-                                  );
-                                }
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </NeoCard>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Row 2: Clicks Over Time (replacing Traffic Sources card, dimension kept in data) */}
-                <div className="flex-1">
-                  <NeoCard
-                    variant="glass"
-                className="w-full flex-1 min-h-[320px] md:min-h-[360px] backdrop-blur-xl border border-white/20 p-4 md:p-6 flex flex-col overflow-hidden"
-                    style={{ background: 'rgba(255, 255, 255, 0.05)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)' }}
-                  >
-                    <Title
-                      order={4}
-                      style={{
-                        color: '#E6EAF0',
-                        fontWeight: 500,
-                        fontSize: 'clamp(0.9rem, 3vw, 1.125rem)',
-                        marginBottom: '12px'
-                      }}
-                      mb="sm"
-                    >
-                      Clicks Over Time
-                      <Text
-                        size="xs"
-                        style={{
-                          display: 'block',
-                          marginTop: '8px',
-                          color: '#3B82F6',
-                          fontWeight: 600
-                        }}
-                      >
-                        ▲ 12% (vs. previous month)
-                      </Text>
-                    </Title>
-                    <div className="flex-1 w-full min-h-[220px] md:min-h-[260px] relative" style={{ marginLeft: '-16px', marginRight: '-16px', marginBottom: '-16px', paddingLeft: 0, paddingRight: 0, paddingBottom: 0, width: 'calc(100% + 32px)' }}>
-                      <AreaChart
-                        h={310}
-                        data={dashboardData.clicksOverTime.length > 0 ? dashboardData.clicksOverTime : emptyClicksOverTime}
-                        dataKey="period"
-                        series={[{ name: 'clicks', color: primary }]}
-                        curveType="monotone"
-                        withXAxis={true}
-                        withYAxis={true}
-                        gridAxis="none"
-                        withDots={false}
-                        strokeWidth={1.5}
-                        fillOpacity={0.2}
-                        textColor="#9CA3AF"
-                        xAxisProps={{
-                          tick: { fill: '#9CA3AF', fontSize: 11 },
-                          tickLine: { stroke: '#374151' },
-                          axisLine: { stroke: '#374151' }
-                        }}
-                        yAxisProps={{
-                          tick: { fill: '#9CA3AF', fontSize: 11 },
-                          tickLine: { stroke: '#374151' },
-                          axisLine: { stroke: '#374151' },
-                          width: 30
-                        }}
-                        referenceLines={[
-                          { y: CLICK_MONTHLY_TARGET / 4, label: 'Monthly Avg Target', color: '#ef4444', strokeDasharray: '4 4' },
-                        ]}
-                        tooltipProps={{
-                          content: ({ payload }) => {
-                            if (!payload || !payload[0]) return null;
-                            const { period, clicks } = payload[0].payload;
-                            const weeklyAvgTarget = CLICK_MONTHLY_TARGET / 4;
-                            const targetProgress = getPercentageOfTarget(clicks, weeklyAvgTarget);
-                            return (
-                              <Box style={tooltipStyles}>
-                                <Text fw={600} size="sm" style={{ color: '#fff' }}>{period}</Text>
-                                <Text mt="xs" style={{ color: '#fff' }}>
-                                  Total Clicks: <span style={{ fontWeight: 700 }}>{formatNumber(clicks)}</span>
-                                </Text>
-                                <Text style={{ color: '#fff' }}>
-                                  Target Progress:{' '}
-                                  <span style={{ color: Number(targetProgress) >= 100 ? '#22c55e' : '#f59e0b', fontWeight: 700 }}>
-                                    {targetProgress}%
-                                  </span>{' '}
-                                  of weekly avg target
-                                </Text>
-                              </Box>
-                            );
-                          },
-                        }}
-                      />
-                    </div>
-                  </NeoCard>
-                </div>
-              </div>
+              <Card withBorder mb="md">
+                <Text fw={600} mb="xs">Total Balance</Text>
+                <Text size="xl" fw={700}>
+                  ₹{dashboardData.totalEarning.toLocaleString()}
+                </Text>
+  
+                <AreaChart
+                  h={200}
+                  data={dashboardData.commissionsOverTime}
+                  dataKey="period"
+                  series={[{ name: 'commission', color: 'blue' }]}
+                  withDots={false}
+                />
+              </Card>
+  
+              <Card withBorder>
+                <Text fw={600} mb="xs">Clicks Over Time</Text>
+                <AreaChart
+                  h={220}
+                  data={dashboardData.clicksOverTime}
+                  dataKey="period"
+                  series={[{ name: 'clicks', color: 'blue' }]}
+                  withDots={false}
+                />
+              </Card>
             </Grid.Col>
           </Grid>
-
-          {/* Charts Grid */}
+  
+          {/* Bottom Charts */}
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-            {/* Top row: Conversion Trend & Conversions By Offer side by side */}
-            <NeoCard
-              variant="glass"
-              className="pt-2 px-4 md:pt-3 md:px-5 pb-0 backdrop-blur-xl border border-white/20 overflow-hidden flex flex-col"
-              style={{ background: 'rgba(255, 255, 255, 0.05)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)' }}
-            >
-              <div className="flex justify-between items-center mb-2 mt-2">
-                <h3 className="text-base md:text-lg font-medium text-white">Conversion Trend</h3>
-              </div>
-              <div>
-                <div
-                  className="w-full h-[200px] md:h-[240px] chart-bottom-align mt-1"
-                  style={{
-                    marginLeft: '-16px',
-                    marginRight: '-16px',
-                    marginBottom: 0,
-                    paddingLeft: 0,
-                    paddingRight: 0,
-                    paddingBottom: 0,
-                    width: 'calc(100% + 32px)',
-                  }}
-                >
-                  <AreaChart
-                    h={320}
-                    data={dashboardData.conversionTrend.length > 0 ? dashboardData.conversionTrend : emptyConversionTrend}
-                    dataKey="period"
-                    series={[{ name: 'conversions', color: primary }]}
-                    curveType="monotone"
-                    withTooltip
-                    strokeWidth={1.5}
-                    textColor="#9CA3AF"
-                    xAxisProps={{
-                      tick: { fill: '#9CA3AF', fontSize: 11 },
-                      tickLine: { stroke: '#374151' },
-                      axisLine: { stroke: '#374151' }
-                    }}
-                    yAxisProps={{
-                      tick: { fill: '#9CA3AF', fontSize: 11 },
-                      tickLine: { stroke: '#374151' },
-                      axisLine: { stroke: '#374151' },
-                      width: 30
-                    }}
-                    tooltipProps={{
-                      content: ({ payload }) => {
-                        if (!payload || !payload[0]) return null;
-                        const { period, conversions } = payload[0].payload;
-                        return (
-                          <div className="bg-[#121420]/95 border border-white/10 p-3 rounded-xl shadow-2xl backdrop-blur-md min-w-[100px]">
-                            <div className="flex flex-col gap-0.5">
-                              <div className="text-[10px] text-zinc-400 mb-1">{period}</div>
-                              <div className="text-sm font-bold text-white tracking-tight">{formatNumber(conversions)} conversions</div>
-                              <div className="text-[10px] text-zinc-500 mt-1">
-                                Progress: <span className="text-white font-medium">{getPercentageOfTarget(conversions, SALES_MONTHLY_TARGET / 4)}%</span>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-            </NeoCard>
-
-            <NeoCard
-              variant="glass"
-              className="p-4 md:p-6 backdrop-blur-xl border border-white/20"
-              style={{ background: 'rgba(255, 255, 255, 0.05)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)' }}
-            >
-              <Title
-                order={4}
-                style={{
-                  color: '#E6EAF0',
-                  fontWeight: 500,
-                  fontSize: 'clamp(0.9rem, 3vw, 1.125rem)',
-                  marginBottom: '12px'
-                }}
-                mb="sm"
-              >
-                Conversions By Offer
-              </Title>
-              <div className="pie-chart-glass-container">
-                <style jsx>{`
-                  :global(.pie-chart-glass-container .recharts-sector) {
-                    transition: all 0.3s ease;
-                    cursor: pointer;
-                    opacity: 0.9;
-                    stroke: rgba(255, 255, 255, 0.2) !important;
-                    stroke-width: 1.5px !important;
-                    filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.1)) brightness(1.05);
-                  }
-                  :global(.pie-chart-glass-container .recharts-sector:hover) {
-                    filter: brightness(1.2) saturate(1.1) drop-shadow(0 4px 12px rgba(255, 255, 255, 0.2));
-                    opacity: 0.95;
-                    stroke: rgba(255, 255, 255, 0.35) !important;
-                    stroke-width: 2px !important;
-                  }
-                `}</style>
-                <PieChart
-                  h="clamp(12rem, 40vw, 16rem)"
-                  data={
-                    dashboardData.conversionsByOffer.length > 0
-                      ? dashboardData.conversionsByOffer.map((offer, index) => ({
-                        ...offer,
-                        color: getColorForSegment(offer.name, index, chartColors),
-                      }))
-                      : emptyPie
-                  }
-                  withTooltip
-                  tooltipProps={{
-                    content: ({ payload }) => {
-                      if (!payload || !payload[0]) return null;
-                      const { name, value } = payload[0].payload;
-                      const total = dashboardData.conversionsByOffer.reduce((sum, off) => sum + off.value, 0);
-                      const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
-                      return (
-                        <div className="bg-[#121420]/95 border border-white/10 p-3 rounded-xl shadow-2xl backdrop-blur-md min-w-[100px]">
-                          <div className="flex flex-col gap-0.5">
-                            <div className="text-[10px] text-zinc-400 mb-1">{name}</div>
-                            <div className="text-sm font-bold text-white tracking-tight">{formatNumber(value)} conversions</div>
-                            <div className="text-[10px] text-zinc-500 mt-1">
-                              Share: <span className="text-white font-medium">{percentage}%</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    },
-                  }}
+            <Card withBorder>
+              <Text fw={600} mb="xs">Conversion Trend</Text>
+              <AreaChart
+                h={220}
+                data={dashboardData.conversionTrend}
+                dataKey="period"
+                series={[{ name: 'conversions', color: 'blue' }]}
+                withDots={false}
+              />
+            </Card>
+  
+            <Card withBorder>
+              <Text fw={600} mb="xs">Conversions By Offer</Text>
+              {/* <PieChart
+                h={220}
+                data={dashboardData.conversionsByOffer}
+                withTooltip
+              /> */}
+            </Card>
+  
+            <Grid>
+              <Card withBorder>
+                <Text fw={600} mb="xs">Earnings</Text>
+                <AreaChart
+                  h={240}
+                  data={dashboardData.commissionsOverTime}
+                  dataKey="period"
+                  series={[{ name: 'commission', color: 'blue' }]}
+                  withDots={false}
                 />
-              </div>
-              {dashboardData.conversionsByOffer.length > 0 && (
-                <Box mt={8} style={{ display: 'flex', justifyContent: 'flex-start' }}>
-                  <Group gap={8} style={{ flexWrap: 'wrap' }}>
-                    {dashboardData.conversionsByOffer.map((offer, idx) => (
-                      <Group key={offer.name || 'Unknown'} gap={4} align="center">
-                        <Box w={12} h={12} style={{ borderRadius: 4, background: getColorForSegment(offer.name, idx, chartColors), border: '1.5px solid rgba(255,255,255,0.1)' }} />
-                        <Text size="xs" fw={600} style={{ color: 'rgba(255,255,255,0.9)', letterSpacing: 0.2 }}>
-                          {offer.name || 'Unknown'}
-                        </Text>
-                        <Badge color="gray" variant="light" size="xs" radius="sm" style={{ fontWeight: 500, background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.9)' }}>
-                          {formatNumber(offer.value)}
-                        </Badge>
-                      </Group>
-                    ))}
-                  </Group>
-                </Box>
-              )}
-            </NeoCard>
-
-            {/* Bottom row: Commissions full width */}
-            <div className="md:col-span-2">
-              <NeoCard
-                variant="glass"
-                className="p-4 md:p-6 backdrop-blur-xl border border-white/20 overflow-hidden"
-                style={{ background: 'rgba(255, 255, 255, 0.05)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)' }}
-              >
-                <Title
-                  order={4}
-                  style={{
-                    color: '#E6EAF0',
-                    fontWeight: 500,
-                    fontSize: 'clamp(0.9rem, 3vw, 1.125rem)',
-                    marginBottom: '12px'
-                  }}
-                  mb="sm"
-                >
-                  Earning
-                </Title>
-                <div style={{ marginLeft: '-16px', marginRight: '-16px', marginBottom: '-16px', paddingLeft: 0, paddingRight: 0, paddingBottom: 0, width: 'calc(100% + 32px)' }}>
-                  <AreaChart
-                    h="clamp(12rem, 40vw, 16rem)"
-                    data={dashboardData.commissionsOverTime.length > 0 ? dashboardData.commissionsOverTime : emptyCommissions}
-                    dataKey="period"
-                    series={[{ name: 'commission', color: primary }]}
-                    curveType="monotone"
-                    withXAxis={true}
-                    withYAxis={true}
-                    gridAxis="none"
-                    withDots={false}
-                    strokeWidth={1.5}
-                    fillOpacity={0.2}
-                    textColor="#9CA3AF"
-                    xAxisProps={{
-                      tick: { fill: '#9CA3AF', fontSize: 11 },
-                      tickLine: { stroke: '#374151' },
-                      axisLine: { stroke: '#374151' }
-                    }}
-                    yAxisProps={{
-                      tick: { fill: '#9CA3AF', fontSize: 11 },
-                      tickLine: { stroke: '#374151' },
-                      axisLine: { stroke: '#374151' },
-                      width: 30
-                    }}
-                    tooltipProps={{
-                      content: ({ payload }) => {
-                        if (!payload || !payload[0]) return null;
-                        const { period, commission } = payload[0].payload;
-                        return (
-                          <div className="bg-[#121420]/95 border border-white/10 p-3 rounded-xl shadow-2xl backdrop-blur-md min-w-[100px]">
-                            <div className="flex flex-col gap-0.5">
-                              <div className="text-[10px] text-zinc-400 mb-1">{period}</div>
-                              <div className="text-sm font-bold text-white tracking-tight">₹{formatNumber(commission, true)}</div>
-                              <div className="text-[10px] text-zinc-500 mt-1">
-                                Progress: <span className="text-white font-medium">{getPercentageOfTarget(commission, COMMISSION_MONTHLY_TARGET / 4)}%</span>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      },
-                    }}
-                  />
-                </div>
-              </NeoCard>
-            </div>
+              </Card>
+            </Grid>
           </SimpleGrid>
         </>
       )}
     </Box>
   );
+  
 }

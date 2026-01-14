@@ -56,61 +56,68 @@ export default function SearchBrowsePage() {
   if (error) return null;
 
   return (
-    <Card shadow="md" radius="md" withBorder style={{ background: '#f9fafb' }}>
+    <Card withBorder>
       <form onSubmit={handleSearch}>
-        <Group mb="md" align="end" wrap="wrap" style={{ gap: 12 }}>
+        <Group mb="md" align="end" wrap="wrap">
           <TextInput
             placeholder="Search by name, geo, description..."
             value={search}
-            onChange={e => setSearch(e.currentTarget.value)}
-            style={{ flex: 1, minWidth: isMobile ? '100%' : 260 }} // Full width on mobile
-            size="md"
+            onChange={(e) => setSearch(e.currentTarget.value)}
+            style={{ flex: 1, minWidth: isMobile ? '100%' : 260 }}
           />
-          <Button type="submit" size="md" style={{ minWidth: 120, width: isMobile ? '100%' : 'auto' }}> {/* Full width button on mobile */}
+  
+          <Button
+            type="submit"
+            style={{ width: isMobile ? '100%' : 'auto' }}
+          >
             Search
           </Button>
         </Group>
       </form>
-      <Text size="lg" fw={600} mb={18} style={{ color: 'var(--primary)', letterSpacing: 0.2 }}>Browse Offers</Text>
+  
+      <Text size="lg" fw={600} mb="md">
+        Browse Offers
+      </Text>
+  
       <div style={{ overflowX: 'auto' }}>
         {loading ? (
-          <Table striped highlightOnHover withTableBorder style={{ minWidth: isMobile ? 'auto' : 900 }}>
+          <Table withTableBorder style={{ minWidth: isMobile ? 'auto' : 900 }}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconGift size={18} /> Name</Group></Table.Th>
-                <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconCoin size={18} /> Payout</Group></Table.Th>
-                {!isMobile && <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconMapPin size={18} /> Geo</Group></Table.Th>}
-                {!isMobile && <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconInfoCircle size={18} /> Description</Group></Table.Th>}
-                <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconExternalLink size={16} /> Link</Group></Table.Th>
+                <Table.Th>Name</Table.Th>
+                <Table.Th>Payout</Table.Th>
+                {!isMobile && <Table.Th>Geo</Table.Th>}
+                {!isMobile && <Table.Th>Description</Table.Th>}
+                <Table.Th>Link</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {Array.from({ length: 5 }).map((_, idx) => (
                 <Table.Tr key={idx}>
-                  <Table.Td><Skeleton height={22} width={120} radius="sm" /></Table.Td>
-                  <Table.Td><Skeleton height={22} width={70} radius="sm" /></Table.Td>
-                  {!isMobile && <Table.Td><Skeleton height={22} width={60} radius="sm" /></Table.Td>}
-                  {!isMobile && <Table.Td><Skeleton height={22} width={200} radius="sm" /></Table.Td>}
-                  <Table.Td><Skeleton height={22} width={80} radius="sm" /></Table.Td>
+                  <Table.Td><Skeleton height={20} width={120} /></Table.Td>
+                  <Table.Td><Skeleton height={20} width={70} /></Table.Td>
+                  {!isMobile && <Table.Td><Skeleton height={20} width={60} /></Table.Td>}
+                  {!isMobile && <Table.Td><Skeleton height={20} width={200} /></Table.Td>}
+                  <Table.Td><Skeleton height={20} width={80} /></Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
           </Table>
         ) : (
-          <Table striped highlightOnHover withTableBorder style={{ minWidth: isMobile ? 'auto' : 900 }}>
+          <Table withTableBorder style={{ minWidth: isMobile ? 'auto' : 900 }}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconGift size={18} /> Name</Group></Table.Th>
-                <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconCoin size={18} /> Payout</Group></Table.Th>
-                {!isMobile && <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconMapPin size={18} /> Geo</Group></Table.Th>}
-                {!isMobile && <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconInfoCircle size={18} /> Description</Group></Table.Th>}
-                <Table.Th style={{ fontSize: 15 }}><Group gap={4}><IconExternalLink size={16} /> Link</Group></Table.Th>
+                <Table.Th>Name</Table.Th>
+                <Table.Th>Payout</Table.Th>
+                {!isMobile && <Table.Th>Geo</Table.Th>}
+                {!isMobile && <Table.Th>Description</Table.Th>}
+                <Table.Th>Link</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {offers.length === 0 ? (
                 <Table.Tr>
-                  <Table.Td colSpan={isMobile ? 3 : 5} style={{ textAlign: 'center', color: '#888', fontSize: 14 }}>
+                  <Table.Td colSpan={isMobile ? 3 : 5} style={{ textAlign: 'center' }}>
                     No offers found.
                   </Table.Td>
                 </Table.Tr>
@@ -118,28 +125,34 @@ export default function SearchBrowsePage() {
                 offers.map((offer) => (
                   <Table.Tr key={offer.id}>
                     <Table.Td>
-                      <Text fw={500} style={{ fontSize: 16 }}>{offer.name}</Text>
+                      <Text fw={500}>{offer.name}</Text>
                     </Table.Td>
-                    <Table.Td>
-                      <Badge color="yellow" variant="light" style={{ fontSize: 14 }}>{offer.payout}</Badge>
-                    </Table.Td>
+  
+                    <Table.Td>{offer.payout}</Table.Td>
+  
+                    {!isMobile && <Table.Td>{offer.geo}</Table.Td>}
+  
                     {!isMobile && (
                       <Table.Td>
-                        <Badge color="blue" variant="light" style={{ fontSize: 14 }}>{offer.geo}</Badge>
+                        <Text size="sm" lineClamp={2}>
+                          {offer.description}
+                        </Text>
                       </Table.Td>
                     )}
-                    {!isMobile && (
-                      <Table.Td>
-                        <Text size="sm" style={{ fontSize: 14, maxWidth: 320 }} lineClamp={2}>{offer.description}</Text>
-                      </Table.Td>
-                    )}
+  
                     <Table.Td>
                       {offer.offer_url && offer.offer_url.startsWith('http') ? (
-                        <a href={offer.offer_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <IconExternalLink size={18} />
+                        <a
+                          href={offer.offer_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Visit
                         </a>
                       ) : (
-                        <span style={{ color: '#aaa' }}>N/A</span>
+                        <Text size="sm" c="dimmed">
+                          N/A
+                        </Text>
                       )}
                     </Table.Td>
                   </Table.Tr>
@@ -151,4 +164,5 @@ export default function SearchBrowsePage() {
       </div>
     </Card>
   );
+  
 }

@@ -224,99 +224,58 @@ const PublisherPostback: React.FC = () => {
   if (status === 'loading' || loading) {
     {/* Loading Skeleton */ }
     return (
-      <div className="w-full">
-        <div className="w-full flex-1 min-h-[400px] backdrop-blur-xl border border-white/10 rounded-xl relative overflow-hidden flex flex-col p-6" style={{ background: 'rgba(255, 255, 255, 0.03)' }}>
-          <div className="flex justify-between items-center mb-6">
-            <div className="h-10 w-64 bg-white/5 rounded-lg border border-white/5 animate-pulse" />
-          </div>
-          <div className="space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-16 w-full bg-white/5 rounded-lg border border-white/5 animate-pulse" />
-            ))}
-          </div>
-        </div>
-      </div>
+      <p>Loading</p>
     );
   }
 
   return (
     <div className="w-full">
-      <div
-        className="backdrop-blur-xl border border-white/10 rounded-xl p-4 md:p-6"
-        style={{ background: 'rgba(255, 255, 255, 0.03)', boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37)' }}
-      >
+      <div className="border rounded-md p-4">
         <Flex justify="space-between" align="center" mb="md" wrap="wrap" gap="sm">
           <TextInput
             placeholder="Search by Offer Name"
             value={searchQuery}
             onChange={handleSearchChange}
             leftSection={<IconSearch size={16} />}
-            style={{ flexGrow: 1, minWidth: '200px' }}
-            styles={{
-              input: {
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#E6EAF0',
-                '&::placeholder': { color: 'rgba(255, 255, 255, 0.5)' }
-              }
-            }}
+            style={{ flexGrow: 1, minWidth: 200 }}
           />
         </Flex>
-
+  
         {offersData.length === 0 ? (
-          <Text style={{ textAlign: 'center' }} py="xl" color="dimmed">No offers found for you matching your criteria.</Text>
+          <Text ta="center" c="dimmed" py="xl">
+            No offers found for you matching your criteria.
+          </Text>
         ) : isMobile ? (
           <Stack gap="sm">
             {offersData.map((offer) => (
-              <div key={offer.offerId + offer.linkId} className="backdrop-blur-xl border border-white/10 rounded-xl p-4 bg-white/5">
+              <div
+                key={offer.offerId + offer.linkId}
+                className="border rounded-md p-4"
+              >
                 <Stack gap="xs">
-                  <Group gap={6}>
-                    <IconGift size={16} />
-                    <Text size="sm" fw={500}>Offer:</Text>
-                    <Text>{offer.offerName}</Text>
-                  </Group>
-                  <Group gap={6}>
-                    <IconWorldWww size={16} />
-                    <Text size="sm" fw={500}>Link Name:</Text>
-                    <Text size="sm">{offer.linkName}</Text>
-                  </Group>
-                  <Group gap={6}>
-                    <IconFingerprint size={16} />
-                    <Text size="sm" fw={500}>Total Clicks:</Text>
-                    <Text size="sm">{offer.totalClicks}</Text>
-                  </Group>
-                  {/* ADDED: Total Conversions for Mobile */}
-                  <Group gap={6}>
-                    <IconInfoCircle size={16} /> {/* Using IconInfoCircle, you can change if a specific conversion icon is available */}
-                    <Text size="sm" fw={500}>Total Conversions:</Text>
-                    <Text size="sm">{offer.totalConversions}</Text>
-                  </Group>
-
-                  <Group gap="sm" justify="space-between" align="center" wrap="wrap">
+                  <Text fw={500}>Offer: {offer.offerName}</Text>
+                  <Text size="sm">Link Name: {offer.linkName}</Text>
+                  <Text size="sm">Total Clicks: {offer.totalClicks}</Text>
+                  <Text size="sm">
+                    Total Conversions: {offer.totalConversions}
+                  </Text>
+  
+                  <Group gap="sm" wrap="wrap">
                     <CopyButton
                       value={`${window.location.origin}/api/track/click?offer_id=${offer.offerId}&pub_id=${session?.user?.id}&link_id=${offer.linkId}`}
                       timeout={2000}
                     >
                       {({ copied, copy }) => (
-                        <Tooltip label={copied ? "Copied!" : "Copy tracking link"} withArrow>
-                          <Button
-                            onClick={copy}
-                            size="xs"
-                            leftSection={<IconCopy size={14} />}
-                            variant="light"
-                            color={copied ? 'green' : 'blue'}
-                          >
-                            {copied ? 'Copied' : 'Copy Link'}
-                          </Button>
-                        </Tooltip>
+                        <Button size="xs" onClick={copy}>
+                          {copied ? 'Copied' : 'Copy Link'}
+                        </Button>
                       )}
                     </CopyButton>
-
+  
                     <Button
                       size="xs"
                       variant="outline"
                       onClick={() => handleViewDetails(offer)}
-                      leftSection={<IconInfoCircle size={14} />}
                     >
                       View Details ({offer.clicks.length})
                     </Button>
@@ -327,34 +286,21 @@ const PublisherPostback: React.FC = () => {
           </Stack>
         ) : (
           <ScrollArea>
-            <Table
-              verticalSpacing="sm"
-              horizontalSpacing="md"
-              style={{
-                backgroundColor: 'transparent',
-                color: '#E6EAF0'
-              }}
-            >
+            <Table withTableBorder>
               <Table.Thead>
-                <Table.Tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <Table.Th style={{ color: '#9CA3AF' }}><Group gap={4}><IconWorldWww size={16} />Link Name</Group></Table.Th>
-                  <Table.Th style={{ color: '#9CA3AF' }}><Group gap={4}><IconGift size={16} />Offer Name</Group></Table.Th>
-                  <Table.Th style={{ color: '#9CA3AF' }}><Group gap={4}><IconExternalLink size={16} />Your Tracking Link</Group></Table.Th>
-                  <Table.Th style={{ color: '#9CA3AF' }}><Group gap={4}><IconFingerprint size={16} />Total Clicks</Group></Table.Th>
-                  <Table.Th style={{ color: '#9CA3AF' }}><Group gap={4}><IconFingerprint size={16} />Total Conversions</Group></Table.Th>
-                  <Table.Th style={{ color: '#9CA3AF' }}><Group gap={4}><IconInfoCircle size={16} />Details</Group></Table.Th>
+                <Table.Tr>
+                  <Table.Th>Link Name</Table.Th>
+                  <Table.Th>Offer Name</Table.Th>
+                  <Table.Th>Tracking Link</Table.Th>
+                  <Table.Th>Total Clicks</Table.Th>
+                  <Table.Th>Total Conversions</Table.Th>
+                  <Table.Th>Details</Table.Th>
                 </Table.Tr>
               </Table.Thead>
+  
               <Table.Tbody>
                 {offersData.map((offer) => (
-                  <Table.Tr
-                    key={offer.offerId + offer.linkId}
-                    style={{
-                      borderBottom: '1px solid rgba(255,255,255,0.05)',
-                      transition: 'background-color 0.2s',
-                    }}
-                    className="hover:bg-white/5"
-                  >
+                  <Table.Tr key={offer.offerId + offer.linkId}>
                     <Table.Td>{offer.linkName}</Table.Td>
                     <Table.Td>{offer.offerName}</Table.Td>
                     <Table.Td>
@@ -363,28 +309,19 @@ const PublisherPostback: React.FC = () => {
                         timeout={2000}
                       >
                         {({ copied, copy }) => (
-                          <Tooltip label={copied ? "Copied!" : "Copy tracking link"} withArrow>
-                            <Button
-                              onClick={copy}
-                              size="xs"
-                              leftSection={<IconCopy size={14} />}
-                              variant="light"
-                              color={copied ? 'green' : 'blue'}
-                            >
-                              {copied ? 'Copied' : 'Copy'}
-                            </Button>
-                          </Tooltip>
+                          <Button size="xs" onClick={copy}>
+                            {copied ? 'Copied' : 'Copy'}
+                          </Button>
                         )}
                       </CopyButton>
                     </Table.Td>
                     <Table.Td>{offer.totalClicks}</Table.Td>
-                    <Table.Td>{offer.totalConversions}</Table.Td> {/* UPDATED: Display totalConversions */}
+                    <Table.Td>{offer.totalConversions}</Table.Td>
                     <Table.Td>
                       <Button
-                        variant="outline"
                         size="xs"
+                        variant="outline"
                         onClick={() => handleViewDetails(offer)}
-                        leftSection={<IconInfoCircle size={14} />}
                       >
                         View Details
                       </Button>
@@ -395,84 +332,84 @@ const PublisherPostback: React.FC = () => {
             </Table>
           </ScrollArea>
         )}
-
+  
         {totalPages > 1 && (
           <Flex justify="flex-end" mt="md">
             <Pagination
               total={totalPages}
               value={activePage}
               onChange={setActivePage}
-              color="gray"
-              styles={{
-                control: {
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  color: '#E6EAF0'
-                }
-              }}
             />
           </Flex>
         )}
       </div>
-
+  
+      {/* Details Modal */}
       <Modal
         opened={detailModalOpened}
         onClose={closeDetailModal}
-        title={`Clicks for Offer: ${selectedOffer?.offerName || ''} (Link: ${selectedOffer?.linkName || ''})`}
+        title={`Clicks for Offer: ${selectedOffer?.offerName || ''} (Link: ${
+          selectedOffer?.linkName || ''
+        })`}
         size="xl"
         centered
         scrollAreaComponent={ScrollArea.Autosize}
       >
         {selectedOffer && (
           <Stack gap="md">
-
             {groupedClicksByPublisher.size === 0 ? (
-              <Text color="dimmed" ta="center">No clicks recorded for this offer by you yet.</Text>
+              <Text c="dimmed" ta="center">
+                No clicks recorded for this offer yet.
+              </Text>
             ) : (
-              Array.from(groupedClicksByPublisher.entries()).map(([publisherKey, clicks]) => (
-                <div key={publisherKey}>
-                  {/* The publisher name in the modal is implicitly the current user's publisher name */}
-                  <Group align="center" mb="xs">
-                    {/* The IconUserCircle is already present for the publisher group */}
-                    <Text fw={700} fz="md">
+              Array.from(groupedClicksByPublisher.entries()).map(
+                ([publisherKey, clicks]) => (
+                  <div key={publisherKey}>
+                    <Text fw={700} mb="xs">
                       Your Clicks ({clicks.length})
                     </Text>
-                  </Group>
-                  <Table striped withTableBorder withColumnBorders>
-                    <Table.Thead>
-                      <Table.Tr>
-                        <Table.Th>Click ID</Table.Th>
-                        <Table.Th>Converted</Table.Th>
-                        <Table.Th>IP Address</Table.Th>
-                        <Table.Th>User Agent</Table.Th>
-                      </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
-                      {clicks.map((click, index) => (
-                        <Table.Tr key={click.clickId || index}>
-                          <Table.Td>{click.clickId || 'N/A'}</Table.Td>
-                          <Table.Td className='text-center'>{click.converted ? "✔" : "✖"}</Table.Td>
-                          <Table.Td>{click.ipAddress || 'N/A'}</Table.Td>
-                          <Table.Td>
-                            <ScrollArea h={50} style={{ width: '200px' }}>
-                              <code style={{ wordBreak: 'break-all' }}>
-                                {click.userAgent || 'N/A'}
-                              </code>
-                            </ScrollArea>
-                          </Table.Td>
+  
+                    <Table withTableBorder withColumnBorders>
+                      <Table.Thead>
+                        <Table.Tr>
+                          <Table.Th>Click ID</Table.Th>
+                          <Table.Th>Converted</Table.Th>
+                          <Table.Th>IP Address</Table.Th>
+                          <Table.Th>User Agent</Table.Th>
                         </Table.Tr>
-                      ))}
-                    </Table.Tbody>
-                  </Table>
-                  <Divider my="md" />
-                </div>
-              ))
+                      </Table.Thead>
+  
+                      <Table.Tbody>
+                        {clicks.map((click, index) => (
+                          <Table.Tr key={click.clickId || index}>
+                            <Table.Td>{click.clickId || 'N/A'}</Table.Td>
+                            <Table.Td ta="center">
+                              {click.converted ? '✔' : '✖'}
+                            </Table.Td>
+                            <Table.Td>{click.ipAddress || 'N/A'}</Table.Td>
+                            <Table.Td>
+                              <ScrollArea h={50}>
+                                <code style={{ wordBreak: 'break-all' }}>
+                                  {click.userAgent || 'N/A'}
+                                </code>
+                              </ScrollArea>
+                            </Table.Td>
+                          </Table.Tr>
+                        ))}
+                      </Table.Tbody>
+                    </Table>
+  
+                    <Divider my="md" />
+                  </div>
+                )
+              )
             )}
           </Stack>
         )}
       </Modal>
     </div>
   );
+  
 };
 
 export default PublisherPostback;
