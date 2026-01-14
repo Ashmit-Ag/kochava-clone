@@ -11,9 +11,6 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: 'Test Media - Track Smarter, Earn Faster',
   description: 'The most advanced affiliate tracking platform for publishers who demand precision, speed, and maximum revenue optimization.',
-  icons: [
-    { rel: 'icon', url: '/assests/logoR2.png', type: 'image/x-icon' }
-  ]
 };
 
 export default function RootLayout({
